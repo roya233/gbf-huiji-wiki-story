@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>安苏莉亚 · 经历｜阅读与核对</title>
+<style>
+:root{--ink:#193045;--sea:#164d62;--sub:#566c7c;--gold:#eabf79;--border:#d9e1e4;--nav:62px}
+*{box-sizing:border-box}html{scroll-padding-top:var(--nav)}body{background:#f5f4ef;color:var(--ink);margin:0;font:15px/1.75 "Microsoft YaHei","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:#11647a;text-decoration:none}a:hover{text-decoration:underline}button,summary{cursor:pointer}button{font:inherit;font-size:14px;border:1px solid #c3d2d9;border-radius:6px;background:white;color:var(--sea);padding:5px 12px}
+button:hover,.route a:hover,aside a:hover{background:#e6eff0}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d78b33;outline-offset:2px}
+.wrap{width:min(1120px,94%);margin:auto}
+header{background:linear-gradient(113deg,#142e46 15%,#1c5368 85%,#25596d);color:white;border-bottom:3px solid var(--gold)}
+header .wrap{position:relative;padding:23px 0 19px;overflow:hidden}
+header .wrap:after{content:"✧";position:absolute;right:4%;top:50%;transform:translateY(-50%);border:1px solid #ffffff24;border-radius:50%;width:186px;height:186px;display:grid;place-items:center;font:132px Georgia;color:#f2cf993d;box-shadow:0 0 0 10px #ffffff09,0 0 0 50px #ffffff06;pointer-events:none}
+header b{font-size:12px;letter-spacing:3px;color:#ffda92}h1{font:700 34px/1.45 "Songti SC",SimSun,serif;letter-spacing:2px;margin:3px 0}header .intro{font-size:13px;max-width:78%;color:#e1ecf2}header a{color:inherit;text-decoration:underline}
+nav{background:white;position:sticky;top:0;z-index:4;box-shadow:0 2px 8px #1d354013}
+nav .wrap,.row,.secname,.tools,.route{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+nav .wrap{padding:8px 0}nav [data-tab]{border-color:transparent}nav button[aria-pressed=true],nav [data-copy]{background:var(--sea);color:white;border-color:var(--sea)}
+nav [data-copy]{margin-left:auto}.shell{display:grid;grid-template-columns:242px minmax(0,1fr);gap:36px;padding:24px 0 65px}
+aside{align-self:start;position:sticky;top:var(--nav);max-height:calc(100vh - var(--nav) - 12px);overflow:auto;background:#fff;border:1px solid var(--border);border-radius:10px;padding:15px}
+aside summary{font-weight:700;color:var(--sea);font-size:16px}aside summary span{float:right;font-weight:400;font-size:13px;color:var(--sub)}
+aside h3{font-size:14px;margin:17px 6px 5px;padding-top:12px;border-top:1px solid var(--border)}
+aside a{display:block;padding:5px 9px;border-radius:4px;font-size:14px;color:var(--sub)}aside a.active{background:#e5eff1;color:#134a60;font-weight:bold}
+main{min-width:0}.row{justify-content:flex-end;margin-bottom:14px}.row span{margin-right:auto;font-size:13px;color:var(--sub)}
+.route a{padding:4px 12px;background:#e6edef;border-radius:5px;font-size:14px}.route i{color:#8295a0}
+.secname{justify-content:space-between;margin:20px 0 12px;border-bottom:1px solid #cad6dc;padding-bottom:9px}
+h2{font:700 23px/1.5 "Songti SC",SimSun,serif;margin:0}.secname h2{border-left:4px solid #c39355;padding-left:11px}
+.pics{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:15px 0}.pics a{max-width:100%;display:block}.pics img{max-width:100%;height:auto;display:block}.pics span{display:block;font-size:14px;border:1px dashed #b2c3ce;border-radius:5px;padding:6px 13px}
+.story{background:white;border-radius:9px;margin:12px 0;box-shadow:0 2px 7px #1834460c;border:1px solid #152d460e}
+.story>summary{background:var(--tint);color:white;font-size:17px;font-weight:700;line-height:1.6;padding:11px 19px;border-radius:8px;text-shadow:0 1px 2px #152d4650}
+.story[open]>summary{border-radius:8px 8px 0 0}.inside{padding:21px 29px 16px}
+.prose{font-size:17px;line-height:2;letter-spacing:.02em;text-align:justify;white-space:pre-line}
+blockquote{text-align:center;font-size:1.06em;font-weight:700;margin:7px 6px;font-family:"Songti SC",SimSun,serif}
+.tools{justify-content:flex-end;margin-top:15px}.audit,.note{border-top:1px solid var(--border);margin:13px 0 0;padding-top:10px;color:var(--sub);font-size:14px}.note{white-space:pre-line}
+pre,textarea{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f6;padding:16px;font:14px/1.7 Consolas,monospace}
+.line{margin:4px 0}.colors a{display:block;color:white;margin:10px 0;padding:8px 15px;border-radius:6px}
+dialog{border:1px solid var(--border);border-radius:10px;width:min(90%,720px)}textarea{width:100%;height:45vh}dialog::backdrop{background:#102d4677}#status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:6;background:#193649;color:white;border-radius:7px;padding:8px 16px;font-size:14px}
+[hidden]{display:none!important}.top{display:block;text-align:right;margin-top:22px}
+@media(max-width:850px){.shell{display:block;padding-top:12px}aside{position:static;max-height:none;padding:10px 14px;margin-bottom:13px}.inside{padding:15px 17px}header .wrap:after{content:none}header .intro{max-width:100%}h1{font-size:29px}header .wrap{padding:16px 0 12px}button{padding:5px 8px;font-size:13px}nav .wrap,.row{gap:4px}nav button{padding:5px 6px}.row span{display:none}.story>summary{padding:11px 13px;font-size:16px}.prose{font-size:16px;line-height:1.94}.secname h2{font-size:21px}.route{gap:4px}.route a{padding:4px 7px}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap"><b>船员手册　 /　 经历</b><h1>安苏莉亚</h1><div class="intro"><div class="line">本节由 AI 整理，行文风格主要参考<a href="https://gbf.huijiwiki.com/wiki/%E8%88%B9%E5%91%98%E6%89%8B%E5%86%8C/%E5%B0%BC%E5%A8%85#%E7%BB%8F%E5%8E%86">尼娅的船员手册</a>，欢迎大家直接编辑、纠错和补充。</div></div></div></header>
+<nav><div class="wrap"><button data-tab="prose">文字简版</button><button data-tab="movie">录制版</button><button data-tab="docs">图文详版</button><button data-tab="audit">核对</button><button data-copy="0:3526">复制整篇</button></div></nav>
+<div class="wrap shell">
+<aside><details id="toc" open><summary>目录 <span>4 栏</span></summary><h3>初遇与祭典</h3><a href="#block-1">妖娆女子亦有纯情一面</a><a href="#block-2">情为孰舞</a><h3>月下的独舞</h3><a href="#block-3">舞主的辛苦</a><a href="#block-4">舞主的真心</a></details></aside>
+<main>
+<div class="row"><span>阅读与核对</span><button id="images">加载灰机配图</button><button data-fold="open">全部展开</button><button data-fold="close">全部收起</button></div>
+<section data-panel="prose"><div class="route"><a href="#sec-1">初遇与祭典</a><i>→</i><a href="#sec-2">月下的独舞</a></div><div class="secname" id="sec-1"><h2>初遇与祭典</h2><button data-copy="152:1612">复制本节</button></div><div class="pics"><a href="https://www.bilibili.com/video/BV1ft411B716/?p=1" title="M_3040103000_01.jpg"><img data-src="https://huiji-public.huijistatic.com/gbf/uploads/1/1c/M_3040103000_01.jpg" width="140" alt="" hidden><span>查看配图 ↗</span></a><a href="https://www.bilibili.com/video/BV1ft411B716/?p=1" title="M_3040103000_02.jpg"><img data-src="https://huiji-public.huijistatic.com/gbf/uploads/5/57/M_3040103000_02.jpg" width="140" alt="" hidden><span>查看配图 ↗</span></a></div><details class="story" id="block-1" style="--tint:#C55131"><summary>妖娆女子亦有纯情一面</summary><div class="inside"><div class="prose">　　夜幕降临，镇上传来一阵乐声。人群中，艾伦族舞者<strong style="color:#CD3048">安苏莉亚</strong>旋身起舞，扬起的红发和裙摆宛如一团跳动的火焰。<br>　　一曲终了，求婚遭拒的男人们却缠着她不放。团长拉起她的手，带她冲出人群。安苏莉亚笑着凑近了些，说自己还是头一回被人这样紧紧握住手。可等团长应她的请求，又握紧了些，她反倒羞得连话都说不利索了。<br>　　听说眼前这位骑空士要去星之岛，安苏莉亚看得出了神。露莉亚忍不住问她在看什么。<blockquote style="color:#CD3048">“没……没什么。只是觉得，这双美丽的眼睛非常迷人呐……”</blockquote>　　这座镇子待不下去了，下一站该去哪儿？安苏莉亚看了看眼前的三人，忽然有了主意。她开口请求加入骑空团，得到了肯定的答复。</div><div class="tools"><button data-copy="413:1064">复制本栏</button><button data-group-copy="191:1605">复制本组</button></div><p class="note">BLHXFY 火属性目录作「安苏利雅」。scene_fate_chr340_ep1.csv 的 id 103–107 交代星之岛与注视的缘由，台词取 id 105。</p><details class="audit"><summary>对照本栏源码</summary><pre>{{HuijiCollapsed
+    |title=妖娆女子亦有纯情一面
+    |ID=1
+    |style=bar
+    |text=
+　　夜幕降临，镇上传来一阵乐声。人群中，艾伦族舞者&lt;span style=&quot;color:#CD3048;&quot;&gt;&lt;big&gt;&#x27;&#x27;&#x27;安苏莉亚&#x27;&#x27;&#x27;&lt;/big&gt;&lt;/span&gt;旋身起舞，扬起的红发和裙摆宛如一团跳动的火焰。&lt;br&gt;
+　　一曲终了，求婚遭拒的男人们却缠着她不放。团长拉起她的手，带她冲出人群。安苏莉亚笑着凑近了些，说自己还是头一回被人这样紧紧握住手。可等团长应她的请求，又握紧了些，她反倒羞得连话都说不利索了。&lt;br&gt;
+　　听说眼前这位骑空士要去星之岛，安苏莉亚看得出了神。露莉亚忍不住问她在看什么。
+&lt;center&gt;&lt;i&gt;&lt;span style=&quot;color:#CD3048;&quot;&gt;&#x27;&#x27;&#x27;“没……没什么。只是觉得，这双美丽的眼睛非常迷人呐……”&#x27;&#x27;&#x27;&lt;/span&gt;&lt;/i&gt;&lt;/center&gt;
+　　这座镇子待不下去了，下一站该去哪儿？安苏莉亚看了看眼前的三人，忽然有了主意。她开口请求加入骑空团，得到了肯定的答复。
+|text-style=background-color:transparent
+|title-style=background-color:#C55131;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}</pre></details>
+</div></details><details class="story" id="block-2" style="--tint:#AF382D"><summary>情为孰舞</summary><div class="inside"><div class="prose">　　王都的祭典请安苏莉亚压轴献舞。想起上一次闹得满城风雨的求婚，她正犹豫要不要去，碧凑近她耳边，提醒她刚才还在发愁怎么才能让心上人看自己看得入迷。<br>　　果然，一进王都就有求婚者追来。等她一路躲到会场，连头发都跑乱了。手边没有镜子，她索性请团长帮忙，照团长喜欢的样子替她整理。<blockquote style="color:#CD3048">“虽然我并不喜欢别人碰我的头发……但是，你的话，可以噢。”</blockquote>　　临上台前，她悄悄告诉团长，今天的舞只为一个人跳。乐声响起，台下的欢呼声一阵高过一阵，安苏莉亚却只想知道，那个人看入迷了没有。</div><div class="tools"><button data-copy="1065:1605">复制本栏</button></div><p class="note">scene_chr340_q3_s20.csv 的 id 3–7 发生在登台前，台词取 id 7。本话另附英文剧本。</p><details class="audit"><summary>对照本栏源码</summary><pre>{{HuijiCollapsed
+    |title=情为孰舞
+    |ID=2
+    |style=bar
+    |text=
+　　王都的祭典请安苏莉亚压轴献舞。想起上一次闹得满城风雨的求婚，她正犹豫要不要去，碧凑近她耳边，提醒她刚才还在发愁怎么才能让心上人看自己看得入迷。&lt;br&gt;
+　　果然，一进王都就有求婚者追来。等她一路躲到会场，连头发都跑乱了。手边没有镜子，她索性请团长帮忙，照团长喜欢的样子替她整理。
+&lt;center&gt;&lt;i&gt;&lt;span style=&quot;color:#CD3048;&quot;&gt;&#x27;&#x27;&#x27;“虽然我并不喜欢别人碰我的头发……但是，你的话，可以噢。”&#x27;&#x27;&#x27;&lt;/span&gt;&lt;/i&gt;&lt;/center&gt;
+　　临上台前，她悄悄告诉团长，今天的舞只为一个人跳。乐声响起，台下的欢呼声一阵高过一阵，安苏莉亚却只想知道，那个人看入迷了没有。
+|text-style=background-color:transparent
+|title-style=background-color:#AF382D;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}</pre></details>
+</div></details><div class="secname" id="sec-2"><h2>月下的独舞</h2><button data-copy="1613:2879">复制本节</button></div><div class="pics"><a href="https://www.bilibili.com/video/BV1Di4y1M7dn/?p=1" title="M_3040228000_01.jpg"><img data-src="https://huiji-public.huijistatic.com/gbf/uploads/3/30/M_3040228000_01.jpg" width="140" alt="" hidden><span>查看配图 ↗</span></a><a href="https://www.bilibili.com/video/BV1Di4y1M7dn/?p=2" title="M_3040228000_02.jpg"><img data-src="https://huiji-public.huijistatic.com/gbf/uploads/c/c5/M_3040228000_02.jpg" width="140" alt="" hidden><span>查看配图 ↗</span></a></div><details class="story" id="block-3" style="--tint:#6376A2"><summary>舞主的辛苦</summary><div class="inside"><div class="prose">　　难得到温泉旅馆度假，安苏莉亚换上浴衣，一出门又被赶来表白的人围住了。有人拉起她的手，她正要发火，认出是团长，低头看着两人交握的手，忽然笑了起来。初次见面时也是这样。<br>　　追来的人非要问清他们的关系。安苏莉亚索性站住，告诉大家，眼前这位是她最重要的人，谁敢伤害团长，以后就再也看不到她跳舞了。人群这才散去。等要继续逛街，她又小声问，能不能还牵着手走？</div><div class="tools"><button data-copy="1874:2293">复制本栏</button><button data-group-copy="1652:2879">复制本组</button></div><p class="note">浴衣目录作「安苏莉娅」。对照 scene_fate_chr558_ep1.csv 和浴衣录制 P1，街上牵手的回忆指向初遇。</p><details class="audit"><summary>对照本栏源码</summary><pre>{{HuijiCollapsed
+    |title=舞主的辛苦
+    |ID=3
+    |style=bar
+    |text=
+　　难得到温泉旅馆度假，安苏莉亚换上浴衣，一出门又被赶来表白的人围住了。有人拉起她的手，她正要发火，认出是团长，低头看着两人交握的手，忽然笑了起来。初次见面时也是这样。&lt;br&gt;
+　　追来的人非要问清他们的关系。安苏莉亚索性站住，告诉大家，眼前这位是她最重要的人，谁敢伤害团长，以后就再也看不到她跳舞了。人群这才散去。等要继续逛街，她又小声问，能不能还牵着手走？
+|text-style=background-color:transparent
+|title-style=background-color:#6376A2;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}</pre></details>
+</div></details><details class="story" id="block-4" style="--tint:#40547E"><summary>舞主的真心</summary><div class="inside"><div class="prose">　　入夜，安苏莉亚悄悄走出旅馆，找了个清静的地方，借着月光尽情跳了一支舞。刚感叹没有观众有点寂寞，身后便响起了掌声。原来团长和优希斯都在。优希斯问她，怎么这么晚还出来练舞？<blockquote style="color:#CD3048">“不是练习啦。就是突然……很想跳舞。”</blockquote>　　回到旅馆，白天那群人又来纠缠。安苏莉亚和优希斯联手打退了他们。听他们还在争论谁才能给她幸福，她当众说出了心意。除了欣赏她的舞姿，团长也愿意了解她是个怎样的人。最要紧的是，她头一回这么想和一个人在一起。<br>　　话一说完她就羞得跑开了。可听说团长把这番话当成了玩笑，她又鼓起勇气，邀对方留下来乘凉。吹着晚风，安苏莉亚伸出手，握住了团长的手。</div><div class="tools"><button data-copy="2294:2879">复制本栏</button></div><p class="note">浴衣录制 P2。月下独舞的答话取 scene_chr558_q2_s10.csv 的 id 76，回到旅馆后的表白见 scene_chr558_q3_s20.csv 的 id 51、58–59。</p><details class="audit"><summary>对照本栏源码</summary><pre>{{HuijiCollapsed
+    |title=舞主的真心
+    |ID=4
+    |style=bar
+    |text=
+　　入夜，安苏莉亚悄悄走出旅馆，找了个清静的地方，借着月光尽情跳了一支舞。刚感叹没有观众有点寂寞，身后便响起了掌声。原来团长和优希斯都在。优希斯问她，怎么这么晚还出来练舞？
+&lt;center&gt;&lt;i&gt;&lt;span style=&quot;color:#CD3048;&quot;&gt;&#x27;&#x27;&#x27;“不是练习啦。就是突然……很想跳舞。”&#x27;&#x27;&#x27;&lt;/span&gt;&lt;/i&gt;&lt;/center&gt;
+　　回到旅馆，白天那群人又来纠缠。安苏莉亚和优希斯联手打退了他们。听他们还在争论谁才能给她幸福，她当众说出了心意。除了欣赏她的舞姿，团长也愿意了解她是个怎样的人。最要紧的是，她头一回这么想和一个人在一起。&lt;br&gt;
+　　话一说完她就羞得跑开了。可听说团长把这番话当成了玩笑，她又鼓起勇气，邀对方留下来乘凉。吹着晚风，安苏莉亚伸出手，握住了团长的手。
+|text-style=background-color:transparent
+|title-style=background-color:#40547E;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}</pre></details>
+</div></details></section><section data-panel="movie"><button data-copy="2888:3121">复制此页</button><div class="line">0冰熊兽0 录制。初遇篇录制为机翻，浴衣篇剧本译者为エミル。</div><div class="line"><a href="https://www.bilibili.com/video/BV1ft411B716/?p=1">妖娆女子亦有纯情一面</a></div><div class="line"><a href="https://www.bilibili.com/video/BV1Di4y1M7dn/?p=1">舞主的辛苦 · P1</a></div><div class="line"><a href="https://www.bilibili.com/video/BV1Di4y1M7dn/?p=2">舞主的真心 · P2</a></div></section><section data-panel="docs"><button data-copy="3131:3515">复制此页</button><div class="line">以下为英文剧本。</div><div class="line"><a href="https://gbf.huijiwiki.com/wiki/Char/3040103000">初遇与祭典</a>　<a href="https://gbf.wiki/Scenario:Anthuria_-_Passionate_Yet_Purehearted">妖娆女子亦有纯情一面（英文剧本）</a>　<a href="https://gbf.wiki/Scenario:Anthuria_-_I_Dance_Only_for_You">情为孰舞（英文剧本）</a></div><div class="line"><a href="https://gbf.huijiwiki.com/wiki/Char/3040228000">月下的独舞</a>　<a href="https://gbf.wiki/Scenario:Anthuria_-_A_Dancer%27s_Troubles">舞主的辛苦（英文剧本）</a>　<a href="https://gbf.wiki/Scenario:Anthuria_-_A_Dancer%27s_True_Feelings">舞主的真心（英文剧本）</a></div></section>
+<section data-panel="audit"><h2>标题与配色</h2><p>点击各栏回到正文。每栏下方可查看原始 Wiki 标记和附加的核对说明。</p>
+<div class="colors"><a href="#block-1" style="background-color:#C55131">妖娆女子亦有纯情一面</a><a href="#block-2" style="background-color:#AF382D">情为孰舞</a><a href="#block-3" style="background-color:#6376A2">舞主的辛苦</a><a href="#block-4" style="background-color:#40547E">舞主的真心</a></div><button id="source">查看整篇源码</button></section>
+<a class="top" href="#top">回到顶部 ↑</a>
+</main></div>
+<dialog><form method="dialog"><button>关闭</button></form><p>可在下方全选并复制 Wiki 源码。</p><textarea aria-label="Wiki 源码" readonly></textarea></dialog>
+<div role="status" id="status" hidden></div>
+<script type="application/json" id="wikitext">"==经历==\n\u003csmall\u003e本节由 AI 整理，行文风格主要参考[[船员手册/尼娅#经历|尼娅的船员手册]]，欢迎大家直接编辑、纠错和补充。\u003c/small\u003e\u003cbr\u003e\n个人线时间轴（按版本与解锁顺序）\u003cbr\u003e\n{{cb|初遇与祭典}}→{{cb|月下的独舞}}\u003cbr\u003e\n\u003ctabber\u003e\n|-|文字简版=\n==='''\u003cbr\u003e\u003cbig\u003e初遇与祭典：\u003c/big\u003e''' \u003cbr\u003e===\n\u003ccenter\u003e[[File:M_3040103000_01.jpg|link=https://www.bilibili.com/video/BV1ft411B716/?p=1|140px|class=img-fit]][[File:M_3040103000_02.jpg|link=https://www.bilibili.com/video/BV1ft411B716/?p=1|140px|class=img-fit]]\u003c/center\u003e\n{{HuijiCollapsed\n    |title=妖娆女子亦有纯情一面\n    |ID=1\n    |style=bar\n    |text=\n　　夜幕降临，镇上传来一阵乐声。人群中，艾伦族舞者\u003cspan style=\"color:#CD3048;\"\u003e\u003cbig\u003e'''安苏莉亚'''\u003c/big\u003e\u003c/span\u003e旋身起舞，扬起的红发和裙摆宛如一团跳动的火焰。\u003cbr\u003e\n　　一曲终了，求婚遭拒的男人们却缠着她不放。团长拉起她的手，带她冲出人群。安苏莉亚笑着凑近了些，说自己还是头一回被人这样紧紧握住手。可等团长应她的请求，又握紧了些，她反倒羞得连话都说不利索了。\u003cbr\u003e\n　　听说眼前这位骑空士要去星之岛，安苏莉亚看得出了神。露莉亚忍不住问她在看什么。\n\u003ccenter\u003e\u003ci\u003e\u003cspan style=\"color:#CD3048;\"\u003e'''“没……没什么。只是觉得，这双美丽的眼睛非常迷人呐……”'''\u003c/span\u003e\u003c/i\u003e\u003c/center\u003e\n　　这座镇子待不下去了，下一站该去哪儿？安苏莉亚看了看眼前的三人，忽然有了主意。她开口请求加入骑空团，得到了肯定的答复。\n|text-style=background-color:transparent\n|title-style=background-color:#C55131;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)\n|body-style=margin-bottom:0px;\n}}\n{{HuijiCollapsed\n    |title=情为孰舞\n    |ID=2\n    |style=bar\n    |text=\n　　王都的祭典请安苏莉亚压轴献舞。想起上一次闹得满城风雨的求婚，她正犹豫要不要去，碧凑近她耳边，提醒她刚才还在发愁怎么才能让心上人看自己看得入迷。\u003cbr\u003e\n　　果然，一进王都就有求婚者追来。等她一路躲到会场，连头发都跑乱了。手边没有镜子，她索性请团长帮忙，照团长喜欢的样子替她整理。\n\u003ccenter\u003e\u003ci\u003e\u003cspan style=\"color:#CD3048;\"\u003e'''“虽然我并不喜欢别人碰我的头发……但是，你的话，可以噢。”'''\u003c/span\u003e\u003c/i\u003e\u003c/center\u003e\n　　临上台前，她悄悄告诉团长，今天的舞只为一个人跳。乐声响起，台下的欢呼声一阵高过一阵，安苏莉亚却只想知道，那个人看入迷了没有。\n|text-style=background-color:transparent\n|title-style=background-color:#AF382D;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)\n|body-style=margin-bottom:0px;\n}}\n------\n==='''\u003cbr\u003e\u003cbig\u003e月下的独舞：\u003c/big\u003e''' \u003cbr\u003e===\n\u003ccenter\u003e[[File:M_3040228000_01.jpg|link=https://www.bilibili.com/video/BV1Di4y1M7dn/?p=1|140px|class=img-fit]][[File:M_3040228000_02.jpg|link=https://www.bilibili.com/video/BV1Di4y1M7dn/?p=2|140px|class=img-fit]]\u003c/center\u003e\n{{HuijiCollapsed\n    |title=舞主的辛苦\n    |ID=3\n    |style=bar\n    |text=\n　　难得到温泉旅馆度假，安苏莉亚换上浴衣，一出门又被赶来表白的人围住了。有人拉起她的手，她正要发火，认出是团长，低头看着两人交握的手，忽然笑了起来。初次见面时也是这样。\u003cbr\u003e\n　　追来的人非要问清他们的关系。安苏莉亚索性站住，告诉大家，眼前这位是她最重要的人，谁敢伤害团长，以后就再也看不到她跳舞了。人群这才散去。等要继续逛街，她又小声问，能不能还牵着手走？\n|text-style=background-color:transparent\n|title-style=background-color:#6376A2;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)\n|body-style=margin-bottom:0px;\n}}\n{{HuijiCollapsed\n    |title=舞主的真心\n    |ID=4\n    |style=bar\n    |text=\n　　入夜，安苏莉亚悄悄走出旅馆，找了个清静的地方，借着月光尽情跳了一支舞。刚感叹没有观众有点寂寞，身后便响起了掌声。原来团长和优希斯都在。优希斯问她，怎么这么晚还出来练舞？\n\u003ccenter\u003e\u003ci\u003e\u003cspan style=\"color:#CD3048;\"\u003e'''“不是练习啦。就是突然……很想跳舞。”'''\u003c/span\u003e\u003c/i\u003e\u003c/center\u003e\n　　回到旅馆，白天那群人又来纠缠。安苏莉亚和优希斯联手打退了他们。听他们还在争论谁才能给她幸福，她当众说出了心意。除了欣赏她的舞姿，团长也愿意了解她是个怎样的人。最要紧的是，她头一回这么想和一个人在一起。\u003cbr\u003e\n　　话一说完她就羞得跑开了。可听说团长把这番话当成了玩笑，她又鼓起勇气，邀对方留下来乘凉。吹着晚风，安苏莉亚伸出手，握住了团长的手。\n|text-style=background-color:transparent\n|title-style=background-color:#40547E;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)\n|body-style=margin-bottom:0px;\n}}\n|-|录制版=\n{{cb|0冰熊兽0 录制。初遇篇录制为机翻，浴衣篇剧本译者为エミル。}}\u003cbr\u003e\n**[https://www.bilibili.com/video/BV1ft411B716/?p=1 妖娆女子亦有纯情一面]\n**[https://www.bilibili.com/video/BV1Di4y1M7dn/?p=1 舞主的辛苦 · P1]\n**[https://www.bilibili.com/video/BV1Di4y1M7dn/?p=2 舞主的真心 · P2]\n|-|图文详版=\n{{cb|以下为英文剧本。}}\u003cbr\u003e\n[[Char/3040103000|初遇与祭典]]　[https://gbf.wiki/Scenario:Anthuria_-_Passionate_Yet_Purehearted 妖娆女子亦有纯情一面（英文剧本）]　[https://gbf.wiki/Scenario:Anthuria_-_I_Dance_Only_for_You 情为孰舞（英文剧本）]\u003cbr\u003e\n[[Char/3040228000|月下的独舞]]　[https://gbf.wiki/Scenario:Anthuria_-_A_Dancer%27s_Troubles 舞主的辛苦（英文剧本）]　[https://gbf.wiki/Scenario:Anthuria_-_A_Dancer%27s_True_Feelings 舞主的真心（英文剧本）]\u003cbr\u003e\n\u003c/tabber\u003e\n"</script>
+<script>
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const wiki=JSON.parse($('#wikitext').textContent), toc=$('#toc'), narrow=matchMedia('(max-width:850px)');
+toc.open=!narrow.matches;
+new ResizeObserver(()=>document.documentElement.style.setProperty('--nav',($('nav').offsetHeight+12)+'px')).observe($('nav'));
+function switchTo(tab){
+  all('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  all('[data-panel]').forEach(s=>s.hidden=s.dataset.panel!==tab);
+  all('[data-fold]').forEach(b=>b.hidden=tab!=='prose');
+}
+all('[data-tab]').forEach(b=>b.onclick=()=>{switchTo(b.dataset.tab);history.replaceState(null,'',location.href.split('#')[0]);window.scrollTo(0,0)});
+all('[data-fold]').forEach(b=>b.onclick=()=>all('.story').forEach(s=>s.open=b.dataset.fold==='open'));
+function jump(hash){
+  const el=document.getElementById(hash.slice(1));
+  if(!el||!el.matches('.story,.secname'))return;
+  switchTo('prose');if(el.matches('.story'))el.open=true;
+  if(narrow.matches)toc.open=false;
+  all('aside a').forEach(a=>a.classList.toggle('active',a.hash===hash));
+  el.scrollIntoView();
+}
+all('a[href^="#block-"],a[href^="#sec-"]').forEach(a=>a.onclick=e=>{
+  e.preventDefault();if(location.hash!==a.hash)location.hash=a.hash;jump(a.hash)
+});
+window.addEventListener('hashchange',()=>jump(location.hash));
+switchTo('prose');$('.story').open=true;$('aside a').classList.add('active');jump(location.hash);
+function showSource(text){
+  const box=$('textarea');box.value=text;$('dialog').showModal();box.focus();box.select();
+}
+$('#source').onclick=()=>showSource(wiki);
+let timer;
+all('[data-copy],[data-group-copy]').forEach(b=>b.onclick=async()=>{
+  const [start,end]=(b.dataset.copy||b.dataset.groupCopy).split(':').map(Number),part=wiki.slice(start,end);
+  try{
+    await navigator.clipboard.writeText(part);
+    $('#status').textContent='已复制 '+Array.from(part).length+' 字符';$('#status').hidden=false;
+    clearTimeout(timer);timer=setTimeout(()=>$('#status').hidden=true,1600)
+  }catch{showSource(part)}
+});
+function display(img){
+  const update=()=>{img.hidden=!img.naturalWidth;img.nextElementSibling.hidden=!img.hidden};
+  img.onload=img.onerror=update;update();
+}
+const pics=all('.pics img');
+pics.forEach(display);
+$('#images').hidden=!pics.some(img=>!img.hasAttribute('src'));
+$('#images').onclick=()=>{pics.filter(img=>img.hidden).forEach(img=>img.src=img.dataset.src)};
+</script>
+</body>
+</html>

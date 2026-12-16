@@ -5,7 +5,7 @@
 ## 1. 直接试用
 
 1. [下载压缩包](https://github.com/roya233/gbf-huiji-wiki-story/archive/refs/heads/main.zip)，解压后进入包含 `SKILL.md` 的目录。
-2. 打开 `examples/碧卡拉_示例.html`，点击「休假日的碧卡拉」，再从目录返回「北的守护神」。窄屏上先点「目录」展开章节列表。
+2. 打开 `examples/安苏莉亚_示例.html`，点击「月下的独舞」，再从目录返回「妖娆女子亦有纯情一面」。窄屏上先点「目录」展开章节列表。
 3. 点「复制本栏」，粘贴到文本编辑器，确认只得到一个 `HuijiCollapsed`。点「复制本组」会带上头像和同组的所有折叠栏。「复制本节」包含三级标题，「复制整篇」还包含页首 AI 声明、时间轴及其余页签。浏览器拒绝写入剪贴板时会弹出选中的源码，手动复制即可。
 4. 切换到 `examples/哈泽丽拉_示例.html`，看第一栏怎样保留两话原题，再对比两话转世外传与「录制版」的分 P。点击「核对」页里的色条可以跳回对应章节。
 
@@ -99,10 +99,10 @@ python -X utf8 "$skill/scripts/scene_index.py" 哈泽丽拉 ハーゼリーラ -
 
 这组外传按 `scene_arcarum_haaselia_ep1.csv` 至 `ep4.csv` 排序。若看到「无标题行」，先看梗概和正文，再对照录制目录。画笔折断对应 [P1《充满回忆的画笔》](https://www.bilibili.com/video/BV1toXcBmEUR/?p=1)，跑遍文具店修笔对应 [P2《不复返的回忆》](https://www.bilibili.com/video/BV1toXcBmEUR/?p=2)。这是录制分集题名，应在核对说明里保留来源。
 
-也可以扩大到整个剧情库，搜索普通角色的不同译名。
+也可以扩大到整个剧情库，搜索普通角色的不同译名。以安苏莉亚为例，汉化库中火属性目录用「安苏利雅」，浴衣目录用「安苏莉娅」。
 
 ```powershell
-python -X utf8 "$skill/scripts/scene_index.py" 碧卡拉 ビカラ Vikala --root "$scenes" --mentions --skip-seasonal
+python -X utf8 "$skill/scripts/scene_index.py" 安苏莉亚 安苏利雅 安苏莉娅 アンスリア Anthuria --root "$scenes" --mentions --skip-seasonal
 ```
 
 检索命中包括他人提及。根据正文确认谁在场、谁说了什么，检查各个选项怎样合流。自由任务不收录，主线、活动、羁绊及其他角色共演要分别判断。
@@ -111,7 +111,7 @@ python -X utf8 "$skill/scripts/scene_index.py" 碧卡拉 ビカラ Vikala --root
 
 ### 普通角色
 
-> 请读取 gbf-huiji-wiki-story 目录中的 SKILL.md，按其中的规则工作。我的剧情目录是 BLHXFY/data/scenario。请整理碧卡拉的船员手册经历，先找旧稿，按版本和解锁顺序安排时间轴。核对每次摘戴鼠耳后的名字、发色与台词，区分真实发生和脑内预演。查清录制分 P、译者和章名，未确认的项目放到核对说明。输出 UTF-8 Wiki TXT、带复制按钮的 HTML 及核对说明，使用 --non-evoker 和 --review 验收。仅保存在本地。
+> 请读取 gbf-huiji-wiki-story 目录中的 SKILL.md，按其中的规则工作。我的剧情目录是 BLHXFY/data/scenario。请整理安苏莉亚的船员手册经历，先找旧稿，按版本和解锁顺序安排时间轴。核对初遇、王都祭典和浴衣篇的情节顺序，分清温泉街上回忆的牵手与当下的牵手。查清录制分 P、译者和章名，未确认的项目放到核对说明。输出 UTF-8 Wiki TXT、带复制按钮的 HTML 及核对说明，使用 --non-evoker 和 --review 验收。仅保存在本地。
 
 ### 十贤者
 
@@ -122,8 +122,8 @@ python -X utf8 "$skill/scripts/scene_index.py" 碧卡拉 ビカラ Vikala --root
 沿用第 2、3 步的变量。以下输出写入 `outputs`，不改示例源码。第二次运行时如需覆盖自己生成的 HTML，在生成命令末尾加 `--force`。
 
 ```powershell
-python -X utf8 "$skill/scripts/render_preview.py" "$examples/碧卡拉_示例.txt" --notes "$examples/碧卡拉_示例.json" -o "outputs/碧卡拉.html"
-python -X utf8 "$skill/scripts/check_wiki.py" "$examples/碧卡拉_示例.txt" --non-evoker --breaks --preview "outputs/碧卡拉.html" --review
+python -X utf8 "$skill/scripts/render_preview.py" "$examples/安苏莉亚_示例.txt" --notes "$examples/安苏莉亚_示例.json" -o "outputs/安苏莉亚.html"
+python -X utf8 "$skill/scripts/check_wiki.py" "$examples/安苏莉亚_示例.txt" --non-evoker --breaks --preview "outputs/安苏莉亚.html" --review
 
 python -X utf8 "$skill/scripts/render_preview.py" "$examples/哈泽丽拉_示例.txt" --notes "$examples/哈泽丽拉_示例.json" -o "outputs/哈泽丽拉.html"
 python -X utf8 "$skill/scripts/check_wiki.py" "$examples/哈泽丽拉_示例.txt" --layout --breaks --preview "outputs/哈泽丽拉.html" --review
@@ -133,7 +133,7 @@ python -X utf8 "$skill/scripts/check_wiki.py" "$examples/哈泽丽拉_示例.txt
 
 | 可选参数 | 用法 |
 | --- | --- |
-| `--name 碧卡拉` | 设定页面人物名。默认使用文件名第一个下划线前的文字。 |
+| `--name 安苏莉亚` | 设定页面人物名。默认使用文件名第一个下划线前的文字。 |
 | `--notes notes.json` | 添加只在核对区显示的文字，例如 `{"1":"对照第一话录制 P1"}`。键为折叠 ID。编号调整后要同步修改 JSON。 |
 | `--images images` | 从指定文件夹读取与源码同名的 JPG、PNG 或 WebP。文件名首字母按灰机规则大写。图片会写进 HTML，分享前请确认可分享范围。 |
 | `-o preview.html` | 指定输出位置。默认输出在 TXT 旁边。 |
@@ -142,6 +142,6 @@ python -X utf8 "$skill/scripts/check_wiki.py" "$examples/哈泽丽拉_示例.txt
 
 ## 示例来源
 
-- **碧卡拉**　节选自普通角色稿 v13，按示例篇幅改写。初始剧情可对照 0冰熊兽0 的[第一话](https://www.bilibili.com/video/BV1gJ411G7hR/?p=1)和[第二话](https://www.bilibili.com/video/BV1gJ411G7hR/?p=2)。另选独立版本的[角色资料页](https://gbf.huijiwiki.com/wiki/Char/3020073000)示范分组。
+- **安苏莉亚**　节选自普通角色稿 v10，依据 BLHXFY 的火属性与浴衣剧情改写。初遇可对照 0冰熊兽0 的[加入篇录制（机翻）](https://www.bilibili.com/video/BV1ft411B716/?p=1)，祭典见[《情为孰舞》英文剧本](https://gbf.wiki/Scenario:Anthuria_-_I_Dance_Only_for_You)。浴衣篇由エミル翻译、0冰熊兽0 录制，分为 [P1《舞主的辛苦》](https://www.bilibili.com/video/BV1Di4y1M7dn/?p=1)和 [P2《舞主的真心》](https://www.bilibili.com/video/BV1Di4y1M7dn/?p=2)。
 - **哈泽丽拉**　节选自十贤者稿 v11，按示例篇幅改写。初始两话可查[灰机译稿](https://gbf.huijiwiki.com/wiki/Fate/哈泽丽拉)及 [chenbcbt 的原帖](https://bbs.nga.cn/read.php?tid=17009495)，录制投稿人为小羽哒哒。转世外传前两话的 BLHXFY 文件署名为朔夜Rei，所列 B 站录制账号已注销。
 - 示例仅展示版式与工具用法，未收录的章节和分支仍需查原剧本。截图中角色图来自灰机 Wiki 相应文件，文件名与图链可在两份示例源码中查看。

@@ -20,7 +20,7 @@ description: 编写、补完或校对碧蓝幻想（GBF）灰机 Wiki 的角色�
 
 ## 按需查阅
 
-- 初次安装或生成独立阅读页时，读[新手教程](docs/getting-started.md)。以 [碧卡拉](examples/碧卡拉_示例.txt)和[哈泽丽拉](examples/哈泽丽拉_示例.txt)为节选示例。新稿可用 [预览生成器](scripts/render_preview.py) 读取 [HTML 模板](templates/review.html)，传入同名 JSON 核对说明和可选配图目录。含逐行引证或定制面板的旧预览应保留并单独维护。
+- 初次安装或生成独立阅读页时，读[新手教程](docs/getting-started.md)。以 [安苏莉亚](examples/安苏莉亚_示例.txt)和[哈泽丽拉](examples/哈泽丽拉_示例.txt)为节选示例。新稿可用 [预览生成器](scripts/render_preview.py) 读取 [HTML 模板](templates/review.html)，传入同名 JSON 核对说明和可选配图目录。含逐行引证或定制面板的旧预览应保留并单独维护。
 - 编排源码、调整换行、选图、处理同页人物配色或检查预览时，读 [排版与预览](references/huiji-layout.md)。
 - 续修哈泽丽拉，或遇到外传缺题、搭档撞色、NPC 分色和近似头像时，读 [哈泽丽拉实例](references/haaselia.md)。除主角团和 World 等共用色外，示例中的配色和人物分组限于该页。
 - 续修卡兹里拉，或遇到羁绊译名、共演分章、跨视角核对和章节渐进配色时，读 [卡兹里拉实例](references/katzelia.md)。

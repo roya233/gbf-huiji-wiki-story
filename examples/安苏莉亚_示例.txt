@@ -1,0 +1,72 @@
+==经历==
+<small>本节由 AI 整理，行文风格主要参考[[船员手册/尼娅#经历|尼娅的船员手册]]，欢迎大家直接编辑、纠错和补充。</small><br>
+个人线时间轴（按版本与解锁顺序）<br>
+{{cb|初遇与祭典}}→{{cb|月下的独舞}}<br>
+<tabber>
+|-|文字简版=
+==='''<br><big>初遇与祭典：</big>''' <br>===
+<center>[[File:M_3040103000_01.jpg|link=https://www.bilibili.com/video/BV1ft411B716/?p=1|140px|class=img-fit]][[File:M_3040103000_02.jpg|link=https://www.bilibili.com/video/BV1ft411B716/?p=1|140px|class=img-fit]]</center>
+{{HuijiCollapsed
+    |title=妖娆女子亦有纯情一面
+    |ID=1
+    |style=bar
+    |text=
+　　夜幕降临，镇上传来一阵乐声。人群中，艾伦族舞者<span style="color:#CD3048;"><big>'''安苏莉亚'''</big></span>旋身起舞，扬起的红发和裙摆宛如一团跳动的火焰。<br>
+　　一曲终了，求婚遭拒的男人们却缠着她不放。团长拉起她的手，带她冲出人群。安苏莉亚笑着凑近了些，说自己还是头一回被人这样紧紧握住手。可等团长应她的请求，又握紧了些，她反倒羞得连话都说不利索了。<br>
+　　听说眼前这位骑空士要去星之岛，安苏莉亚看得出了神。露莉亚忍不住问她在看什么。
+<center><i><span style="color:#CD3048;">'''“没……没什么。只是觉得，这双美丽的眼睛非常迷人呐……”'''</span></i></center>
+　　这座镇子待不下去了，下一站该去哪儿？安苏莉亚看了看眼前的三人，忽然有了主意。她开口请求加入骑空团，得到了肯定的答复。
+|text-style=background-color:transparent
+|title-style=background-color:#C55131;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}
+{{HuijiCollapsed
+    |title=情为孰舞
+    |ID=2
+    |style=bar
+    |text=
+　　王都的祭典请安苏莉亚压轴献舞。想起上一次闹得满城风雨的求婚，她正犹豫要不要去，碧凑近她耳边，提醒她刚才还在发愁怎么才能让心上人看自己看得入迷。<br>
+　　果然，一进王都就有求婚者追来。等她一路躲到会场，连头发都跑乱了。手边没有镜子，她索性请团长帮忙，照团长喜欢的样子替她整理。
+<center><i><span style="color:#CD3048;">'''“虽然我并不喜欢别人碰我的头发……但是，你的话，可以噢。”'''</span></i></center>
+　　临上台前，她悄悄告诉团长，今天的舞只为一个人跳。乐声响起，台下的欢呼声一阵高过一阵，安苏莉亚却只想知道，那个人看入迷了没有。
+|text-style=background-color:transparent
+|title-style=background-color:#AF382D;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}
+------
+==='''<br><big>月下的独舞：</big>''' <br>===
+<center>[[File:M_3040228000_01.jpg|link=https://www.bilibili.com/video/BV1Di4y1M7dn/?p=1|140px|class=img-fit]][[File:M_3040228000_02.jpg|link=https://www.bilibili.com/video/BV1Di4y1M7dn/?p=2|140px|class=img-fit]]</center>
+{{HuijiCollapsed
+    |title=舞主的辛苦
+    |ID=3
+    |style=bar
+    |text=
+　　难得到温泉旅馆度假，安苏莉亚换上浴衣，一出门又被赶来表白的人围住了。有人拉起她的手，她正要发火，认出是团长，低头看着两人交握的手，忽然笑了起来。初次见面时也是这样。<br>
+　　追来的人非要问清他们的关系。安苏莉亚索性站住，告诉大家，眼前这位是她最重要的人，谁敢伤害团长，以后就再也看不到她跳舞了。人群这才散去。等要继续逛街，她又小声问，能不能还牵着手走？
+|text-style=background-color:transparent
+|title-style=background-color:#6376A2;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}
+{{HuijiCollapsed
+    |title=舞主的真心
+    |ID=4
+    |style=bar
+    |text=
+　　入夜，安苏莉亚悄悄走出旅馆，找了个清静的地方，借着月光尽情跳了一支舞。刚感叹没有观众有点寂寞，身后便响起了掌声。原来团长和优希斯都在。优希斯问她，怎么这么晚还出来练舞？
+<center><i><span style="color:#CD3048;">'''“不是练习啦。就是突然……很想跳舞。”'''</span></i></center>
+　　回到旅馆，白天那群人又来纠缠。安苏莉亚和优希斯联手打退了他们。听他们还在争论谁才能给她幸福，她当众说出了心意。除了欣赏她的舞姿，团长也愿意了解她是个怎样的人。最要紧的是，她头一回这么想和一个人在一起。<br>
+　　话一说完她就羞得跑开了。可听说团长把这番话当成了玩笑，她又鼓起勇气，邀对方留下来乘凉。吹着晚风，安苏莉亚伸出手，握住了团长的手。
+|text-style=background-color:transparent
+|title-style=background-color:#40547E;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}
+|-|录制版=
+{{cb|0冰熊兽0 录制。初遇篇录制为机翻，浴衣篇剧本译者为エミル。}}<br>
+**[https://www.bilibili.com/video/BV1ft411B716/?p=1 妖娆女子亦有纯情一面]
+**[https://www.bilibili.com/video/BV1Di4y1M7dn/?p=1 舞主的辛苦 · P1]
+**[https://www.bilibili.com/video/BV1Di4y1M7dn/?p=2 舞主的真心 · P2]
+|-|图文详版=
+{{cb|以下为英文剧本。}}<br>
+[[Char/3040103000|初遇与祭典]]　[https://gbf.wiki/Scenario:Anthuria_-_Passionate_Yet_Purehearted 妖娆女子亦有纯情一面（英文剧本）]　[https://gbf.wiki/Scenario:Anthuria_-_I_Dance_Only_for_You 情为孰舞（英文剧本）]<br>
+[[Char/3040228000|月下的独舞]]　[https://gbf.wiki/Scenario:Anthuria_-_A_Dancer%27s_Troubles 舞主的辛苦（英文剧本）]　[https://gbf.wiki/Scenario:Anthuria_-_A_Dancer%27s_True_Feelings 舞主的真心（英文剧本）]<br>
+</tabber>
