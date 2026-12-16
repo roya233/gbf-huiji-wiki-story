@@ -1,0 +1,221 @@
+"""Build a standalone review page from a GBTV-format Huiji Wiki article."""
+import argparse
+import base64
+import hashlib
+import html
+import json
+import re
+from pathlib import Path
+from urllib.parse import quote
+
+import check_wiki as check
+
+TEMPLATE = Path(__file__).resolve().parents[1] / "templates" / "review.html"
+WIKI = "https://gbf.huijiwiki.com/wiki/"
+HEADING = re.compile(r"^===(?!=)(.+?)===[ \t]*$", re.M)
+FILES = re.compile(r"\[\[File:([^|\]]+)(.*?)\]\]", re.S)
+TOKEN = re.compile(
+    r"""<span style="color:(#[0-9a-fA-F]{6});">(<big>)?'''(.*?)'''(?:</big>)?</span>"""
+    r"|\[\[([^\]]+)\]\]|\[(https?://[^\s\]]+)\s+([^\]]+)\]|<br\s*/?>"
+    r"|\{\{(?:cb|news)\|([^{}]*)\}\}|</?(?:center|small|big|i|b|span)(?:\s[^>]*)?>|'{2,3}",
+    re.S,
+)
+esc = html.escape
+
+
+def target(value):
+    if value.startswith(("https://", "http://")):
+        return esc(value)
+    return WIKI + quote(value.replace(" ", "_"), safe="/:#")
+
+
+def inline(text):
+    """Render only the supported markup. Never pass arbitrary source HTML through."""
+    parts, pos = [], 0
+    for m in TOKEN.finditer(text):
+        parts.append(esc(html.unescape(text[pos:m.start()])))
+        pos = m.end()
+        color, big, content, internal, url, label, template = m.groups()
+        if color:
+            tag = "strong" if big else "blockquote"
+            parts.append(f'<{tag} style="color:{color}">{inline(content)}</{tag}>')
+        elif internal:
+            path, _, title = internal.partition("|")
+            parts.append(f'<a href="{target(path)}">{esc(title or path)}</a>')
+        elif url:
+            parts.append(f'<a href="{target(url)}">{esc(label)}</a>')
+        elif template is not None:
+            parts.append(esc(template))
+        elif m[0].startswith("<br"):
+            parts.append("<br>")
+    parts.append(esc(html.unescape(text[pos:])))
+    return "".join(parts)
+
+
+def pictures(line, images):
+    row = []
+    for filename, opts in FILES.findall(line):
+        name = filename[0].upper() + filename[1:].replace(" ", "_")
+        check.need(re.fullmatch(r"[\w ().\-]+", name), f"不支持的文件名 {name}")
+        key = hashlib.md5(name.encode(), usedforsecurity=False).hexdigest()
+        src = f"https://huiji-public.huijistatic.com/gbf/uploads/{key[0]}/{key[:2]}/{quote(name)}"
+        dest = re.search(r"\|link=([^|\]]+)", opts)
+        href = target(dest[1] if dest else "File:" + name)
+        size = re.search(r"\|(\d+)px", opts)
+        width = min(int(size[1]), 960) if size else 140
+        if images:
+            local = images / name
+            mime = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".webp": "webp"}
+            ext = local.suffix.lower()
+            if local.is_file() and ext in mime and local.resolve().parent == images.resolve():
+                data = base64.b64encode(local.read_bytes()).decode()
+                src_tag = f' src="data:image/{mime[ext]};base64,{data}"'
+            else:
+                src_tag = ""
+        else:
+            src_tag = ""
+        row.append(f'<a href="{href}" title="{esc(name)}"><img data-src="{src}"{src_tag} '
+                   f'width="{width}" alt="" hidden><span>查看配图 ↗</span></a>')
+    return '<div class="pics">' + "".join(row) + "</div>"
+
+
+def lines(text, images):
+    result = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("<center>[[File:"):
+            result.append(pictures(line, images))
+        elif line == "------":
+            result.append("<hr>")
+        else:
+            result.append('<div class="line">' + inline(line.lstrip("*").removesuffix("<br>")) + "</div>")
+    return "".join(result)
+
+
+def embed(value):
+    return json.dumps(value, ensure_ascii=False).replace("<", r"\u003c").replace(">", r"\u003e")
+
+
+def build(wiki, name, images=None, notes=None):
+    blocks = check.parse(wiki)
+    tabs = list(check.TAB.finditer(wiki))
+    check.need(tabs and tabs[0][1] == "文字简版", "首个页签应为文字简版")
+    end = wiki.index("</tabber>", tabs[-1].end())
+    bodies = [wiki[t.end():stop].removesuffix("\n")
+              for t, stop in zip(tabs, [n.start() for n in tabs[1:]] + [end])]
+    intro = wiki.partition("<tabber>")[0]
+    personal = re.search(r"个人线时间轴（按版本与解锁顺序）<br>\s*\n([^\n]+)", intro)
+    if personal:
+        intro = intro.replace(personal[0], "")
+    intro = intro.replace("==经历==", "")
+    sections = list(HEADING.finditer(bodies[0]))
+    check.need(sections, "文字简版缺少三级标题")
+    notes = {} if notes is None else notes
+    check.need(isinstance(notes, dict) and set(notes) <= set(blocks)
+               and all(isinstance(s, str) for s in notes.values()), "核对说明应为从折叠 ID 到文字的 JSON 对象")
+    parts = iter(check.copy_parts(wiki))
+    offsets = [0]
+    for c in wiki:
+        offsets.append(offsets[-1] + (2 if ord(c) > 65535 else 1))
+
+    def button(label, group=None):
+        part = next(parts) if group is None else group
+        start = wiki.index(part)
+        attr = "data-copy" if group is None else "data-group-copy"
+        return f'<button {attr}="{offsets[start]}:{offsets[start + len(part)]}">{label}</button>'
+
+    whole = button("复制整篇")
+    route, menu, main, palette, views, nav = [], [], [], [], [], []
+    main.append(lines(bodies[0][:sections[0].start()], images))
+    for n, heading in enumerate(sections, 1):
+        stop = sections[n].start() if n < len(sections) else len(bodies[0])
+        section = bodies[0][heading.end():stop]
+        label = re.sub("<[^>]*>|'{2,3}", "", heading[1]).strip().removesuffix("：")
+        label = esc(label)
+        if personal and label not in ("羁绊剧情", "其他参与剧情"):
+            route.append(f'<a href="#sec-{n}">{label}</a>')
+        menu.append(f"<h3>{label}</h3>")
+        main.append(f'<div class="secname" id="sec-{n}"><h2>{label}</h2>{button("复制本节")}</div>')
+        for chunk in re.split(r"(?m)^------$", section):
+            if not chunk.strip():
+                continue
+            match = re.search(r"(?im)^<center>\s*\[\[File:m[ _]", chunk)
+            group = chunk[match.start():].rstrip() if match else None
+            pos = 0
+            for fold in check.BLOCK.finditer(chunk):
+                main.append(lines(chunk[pos:fold.start()], images))
+                pos = fold.end()
+                key = dict(check.raw_fields(fold))["ID"].strip()
+                check.need(re.fullmatch(r"[\w-]+", key), "ID 仅支持文字、数字、下划线和短横线")
+                b = blocks[key]
+                title = inline(b["title"])
+                color = check.props(b["title-style"]).get("background-color", "")
+                check.need(re.fullmatch(r"#[0-9a-fA-F]{6}", color), f"ID {key} 需要六位纯色标题")
+                anchor = f'href="#block-{key}"'
+                menu.append(f'<a {anchor}>{title}</a>')
+                palette.append(f'<a {anchor} style="background-color:{color}">{title}</a>')
+                tools = button("复制本栏")
+                if group:
+                    tools += button("复制本组", group)
+                    group = None
+                raw = esc(fold[0])
+                # Preserve ideographic paragraph indents removed by parse().strip().
+                original = dict(check.raw_fields(fold))["text"].strip(" \t\n\r")
+                prose = inline(original.replace("\n", ""))
+                note = f'<p class="note">{esc(notes[key])}</p>' if key in notes else ""
+                main.append(f'<details class="story" id="block-{key}" style="--tint:{color}">'
+                            f'<summary>{title}</summary><div class="inside">'
+                            f'<div class="prose">{prose}</div><div class="tools">{tools}</div>'
+                            f'{note}<details class="audit"><summary>对照本栏源码</summary><pre>{raw}</pre>'
+                            '</details>\n</div></details>')
+            main.append(lines(chunk[pos:], images))
+    if route:
+        main.insert(0, '<div class="route">' + '<i>→</i>'.join(route) + '</div>')
+    for i, (tab, body) in enumerate(zip(tabs, bodies)):
+        label = tab[1]
+        tag = ("prose" if i == 0 else "movie" if label.startswith("录制版")
+               else "docs" if label.startswith("图文详版") else f"tab{i}")
+        nav.append(f'<button data-tab="{tag}">{esc(label)}</button>')
+        content = "".join(main) if not i else button("复制此页") + lines(body, images)
+        views.append(f'<section data-panel="{tag}">{content}</section>')
+    values = dict(NAME=esc(name), COUNT=str(len(blocks)), WHOLE=whole, MENU="".join(menu),
+                  INTRO=lines(intro, images), NAV="".join(nav), VIEWS="".join(views),
+                  COLORS="".join(palette), SOURCE=embed(wiki))
+    return re.sub(r"@@([A-Z]+)@@", lambda m: values[m[1]], TEMPLATE.read_text("utf8"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="UTF-8 灰机源码 TXT")
+    parser.add_argument("-o", "--output", type=Path, help="输出 HTML，默认与 TXT 同名")
+    parser.add_argument("--name", help="人物名，默认取文件名中第一个下划线前的文字")
+    parser.add_argument("--images", type=Path, help="可选，按灰机文件名存放的本地配图目录")
+    parser.add_argument("--notes", type=Path, help="可选，按折叠 ID 列出核对说明的 JSON 文件")
+    parser.add_argument("--force", action="store_true", help="允许覆盖已有 HTML")
+    args = parser.parse_args()
+    dest = args.output or args.source.with_suffix(".html")
+    if dest.suffix.lower() != ".html" or dest.resolve() == args.source.resolve() or dest.is_symlink():
+        parser.error("输出必须是独立的 .html 文件")
+    if args.images and not args.images.is_dir():
+        parser.error("配图目录不存在")
+    if args.notes and dest.resolve() == args.notes.resolve():
+        parser.error("输出不能覆盖核对说明")
+    if dest.exists() and not args.force:
+        parser.error("输出已存在，请改名或用 --force 重新生成")
+    try:
+        wiki = check.read(args.source)
+        notes = json.loads(check.read(args.notes)) if args.notes else None
+        page = build(wiki, args.name or args.source.stem.split("_")[0], args.images, notes)
+        check.preview(wiki, check.parse(wiki), page, None, review=True)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with dest.open("w" if args.force else "x", encoding="utf8", newline="\n") as output:
+            output.write(page)
+        print(dest)
+    except (OSError, ValueError, KeyError, StopIteration) as e:
+        parser.error(f"无法生成预览，请检查输入与模板格式。{e}")
+
+
+if __name__ == "__main__":
+    main()

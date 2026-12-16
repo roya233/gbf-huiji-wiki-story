@@ -1,0 +1,60 @@
+==经历==
+<small>本节由 AI 整理，行文风格主要参考[[船员手册/尼娅#经历|尼娅的船员手册]]，欢迎大家直接编辑、纠错和补充。</small><br>
+个人线剧情时间轴为<br>
+EP1–EP2 · {{cb|相遇、过去、回到现在}} → 转世外传 · {{cb|在格兰塞法的生活1}}<br>
+<tabber>
+|-|文字简版=
+{{cb|节选含剧透及儿童被拐情节，阅读时请注意。}}<br>
+==='''<br><big>相遇、过去、回到现在：</big>''' <br>===
+<center>[[File:m_3040168000_01.jpg|link=https://www.bilibili.com/video/BV17i4y1p7x8/|140px|class=img-fit]]</center>
+{{HuijiCollapsed
+    |title=Episode 1：小小的淑女<br>Episode 2：哈泽的秘密
+    |ID=1
+    |style=bar
+    |text=
+　　镇上接连有孩子失踪。碧在街上遇见一位个子小小的哈文族女子，赶紧劝这位“小姑娘”早点回家。她听完，反倒有了个主意。
+<center><i><span style="color:#AF6415;">'''“那样的话，就将哈泽作为诱饵怎么样？”'''</span></i></center>
+　　她自称<span style="color:#AF6415;"><big>'''哈泽'''</big></span>，是邻镇的画家。既然连骑空士都会认错，假扮迷路的孩子，或许真能把犯人引出来。果然，才在巷子里转了一会儿，就有人想强行抱走她。趁对方分神，她一口咬住了他的手指。<br>
+　　等犯人被送交宪兵，哈泽取出一张旧卡牌。白光闪过，众人竟亲历了一场霸空战争。回到街头，她才解释，沉睡在卡牌中的<span style="color:#5968E2;"><big>'''Moon'''</big></span>正在借这段记忆学习空之民的战法。只要总有新招可学，它就无法现身。<br>
+　　这张卡牌若能失去利用价值，逃离祖国的皇女哈泽丽拉或许就能回家了。
+|text-style=background-color:transparent
+|title-style=background-color:#865632;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}
+------
+==='''<br><big>在格兰塞法的生活1：</big>''' <br>===
+<center>[[File:m_3040168000_91_0.jpg|link=https://www.bilibili.com/video/BV1toXcBmEUR/?p=1|140px|class=img-fit]]</center>
+{{HuijiCollapsed
+    |title=转世外传 1：充满回忆的画笔
+    |ID=2
+    |style=bar
+    |text=
+　　咔嚓一声，画笔的笔杆裂了。Moon正想趁机打趣，说不定换支笔画技还能长进，却迟迟没等到哈泽丽拉回嘴。<br>
+　　那是蕾缇送给她的画笔。哈泽丽拉让Moon找来绳子，一圈圈缠住裂口。折腾了好一阵，她才把断笔小心收进盒子，决定进城找人修理。
+|text-style=background-color:transparent
+|title-style=background-color:#975F37;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}
+{{HuijiCollapsed
+    |title=转世外传 2：不复返的回忆
+    |ID=3
+    |style=bar
+    |text=
+　　哈泽丽拉问遍城里的文具店，得到的答复却都一样。笔修不好了，还是换支新的吧。
+<center><i><span style="color:#AF6415;">'''“要是用蕾缇送的这支笔以外的笔画画，总觉得像是背叛了她……”'''</span></i></center>
+　　她垂头丧气地回了格兰塞法。悄悄跟在后面的伙伴们见她逛了一圈也没买到笔，以为她挑不到合心意的。露莉亚一提议送她一支，第二拨要逛遍全城文具店的客人就出发了。
+|text-style=background-color:transparent
+|title-style=background-color:#714327;color:#FFFFFF;text-shadow:0 1px 2px rgba(17,29,50,0.42)
+|body-style=margin-bottom:0px;
+}}
+|-|录制版=
+*'''个人线剧情'''　{{cb|小羽哒哒 录制。}}
+**[https://www.bilibili.com/video/BV17i4y1p7x8/ Episode 1：小小的淑女]
+**[https://www.bilibili.com/video/BV1M64y1w7j3/ Episode 2：哈泽的秘密]
+*'''转世外传 THE MOON'''　{{cb|剧本译者为朔夜Rei，录制投稿账号已注销。}}
+**[https://www.bilibili.com/video/BV1toXcBmEUR/?p=1 转世外传 1：充满回忆的画笔]
+**[https://www.bilibili.com/video/BV1toXcBmEUR/?p=2 转世外传 2：不复返的回忆]
+|-|图文详版=
+[https://gbf.huijiwiki.com/wiki/Fate/哈泽丽拉 哈泽丽拉个人剧情译稿]<br>
+[https://bbs.nga.cn/read.php?tid=17009495 初始剧情全文翻译（NGA，chenbcbt）]
+</tabber>

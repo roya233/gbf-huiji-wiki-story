@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>@@NAME@@ · 经历｜阅读与核对</title>
+<style>
+:root{--ink:#193045;--sea:#164d62;--sub:#566c7c;--gold:#eabf79;--border:#d9e1e4;--nav:62px}
+*{box-sizing:border-box}html{scroll-padding-top:var(--nav)}body{background:#f5f4ef;color:var(--ink);margin:0;font:15px/1.75 "Microsoft YaHei","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:#11647a;text-decoration:none}a:hover{text-decoration:underline}button,summary{cursor:pointer}button{font:inherit;font-size:14px;border:1px solid #c3d2d9;border-radius:6px;background:white;color:var(--sea);padding:5px 12px}
+button:hover,.route a:hover,aside a:hover{background:#e6eff0}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d78b33;outline-offset:2px}
+.wrap{width:min(1120px,94%);margin:auto}
+header{background:linear-gradient(113deg,#142e46 15%,#1c5368 85%,#25596d);color:white;border-bottom:3px solid var(--gold)}
+header .wrap{position:relative;padding:23px 0 19px;overflow:hidden}
+header .wrap:after{content:"✧";position:absolute;right:4%;top:50%;transform:translateY(-50%);border:1px solid #ffffff24;border-radius:50%;width:186px;height:186px;display:grid;place-items:center;font:132px Georgia;color:#f2cf993d;box-shadow:0 0 0 10px #ffffff09,0 0 0 50px #ffffff06;pointer-events:none}
+header b{font-size:12px;letter-spacing:3px;color:#ffda92}h1{font:700 34px/1.45 "Songti SC",SimSun,serif;letter-spacing:2px;margin:3px 0}header .intro{font-size:13px;max-width:78%;color:#e1ecf2}header a{color:inherit;text-decoration:underline}
+nav{background:white;position:sticky;top:0;z-index:4;box-shadow:0 2px 8px #1d354013}
+nav .wrap,.row,.secname,.tools,.route{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+nav .wrap{padding:8px 0}nav [data-tab]{border-color:transparent}nav button[aria-pressed=true],nav [data-copy]{background:var(--sea);color:white;border-color:var(--sea)}
+nav [data-copy]{margin-left:auto}.shell{display:grid;grid-template-columns:242px minmax(0,1fr);gap:36px;padding:24px 0 65px}
+aside{align-self:start;position:sticky;top:var(--nav);max-height:calc(100vh - var(--nav) - 12px);overflow:auto;background:#fff;border:1px solid var(--border);border-radius:10px;padding:15px}
+aside summary{font-weight:700;color:var(--sea);font-size:16px}aside summary span{float:right;font-weight:400;font-size:13px;color:var(--sub)}
+aside h3{font-size:14px;margin:17px 6px 5px;padding-top:12px;border-top:1px solid var(--border)}
+aside a{display:block;padding:5px 9px;border-radius:4px;font-size:14px;color:var(--sub)}aside a.active{background:#e5eff1;color:#134a60;font-weight:bold}
+main{min-width:0}.row{justify-content:flex-end;margin-bottom:14px}.row span{margin-right:auto;font-size:13px;color:var(--sub)}
+.route a{padding:4px 12px;background:#e6edef;border-radius:5px;font-size:14px}.route i{color:#8295a0}
+.secname{justify-content:space-between;margin:20px 0 12px;border-bottom:1px solid #cad6dc;padding-bottom:9px}
+h2{font:700 23px/1.5 "Songti SC",SimSun,serif;margin:0}.secname h2{border-left:4px solid #c39355;padding-left:11px}
+.pics{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:15px 0}.pics a{max-width:100%;display:block}.pics img{max-width:100%;height:auto;display:block}.pics span{display:block;font-size:14px;border:1px dashed #b2c3ce;border-radius:5px;padding:6px 13px}
+.story{background:white;border-radius:9px;margin:12px 0;box-shadow:0 2px 7px #1834460c;border:1px solid #152d460e}
+.story>summary{background:var(--tint);color:white;font-size:17px;font-weight:700;line-height:1.6;padding:11px 19px;border-radius:8px;text-shadow:0 1px 2px #152d4650}
+.story[open]>summary{border-radius:8px 8px 0 0}.inside{padding:21px 29px 16px}
+.prose{font-size:17px;line-height:2;letter-spacing:.02em;text-align:justify;white-space:pre-line}
+blockquote{text-align:center;font-size:1.06em;font-weight:700;margin:7px 6px;font-family:"Songti SC",SimSun,serif}
+.tools{justify-content:flex-end;margin-top:15px}.audit,.note{border-top:1px solid var(--border);margin:13px 0 0;padding-top:10px;color:var(--sub);font-size:14px}.note{white-space:pre-line}
+pre,textarea{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f6;padding:16px;font:14px/1.7 Consolas,monospace}
+.line{margin:4px 0}.colors a{display:block;color:white;margin:10px 0;padding:8px 15px;border-radius:6px}
+dialog{border:1px solid var(--border);border-radius:10px;width:min(90%,720px)}textarea{width:100%;height:45vh}dialog::backdrop{background:#102d4677}#status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:6;background:#193649;color:white;border-radius:7px;padding:8px 16px;font-size:14px}
+[hidden]{display:none!important}.top{display:block;text-align:right;margin-top:22px}
+@media(max-width:850px){.shell{display:block;padding-top:12px}aside{position:static;max-height:none;padding:10px 14px;margin-bottom:13px}.inside{padding:15px 17px}header .wrap:after{content:none}header .intro{max-width:100%}h1{font-size:29px}header .wrap{padding:16px 0 12px}button{padding:5px 8px;font-size:13px}nav .wrap,.row{gap:4px}nav button{padding:5px 6px}.row span{display:none}.story>summary{padding:11px 13px;font-size:16px}.prose{font-size:16px;line-height:1.94}.secname h2{font-size:21px}.route{gap:4px}.route a{padding:4px 7px}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap"><b>船员手册　 /　 经历</b><h1>@@NAME@@</h1><div class="intro">@@INTRO@@</div></div></header>
+<nav><div class="wrap">@@NAV@@<button data-tab="audit">核对</button>@@WHOLE@@</div></nav>
+<div class="wrap shell">
+<aside><details id="toc" open><summary>目录 <span>@@COUNT@@ 栏</span></summary>@@MENU@@</details></aside>
+<main>
+<div class="row"><span>阅读与核对</span><button id="images">加载灰机配图</button><button data-fold="open">全部展开</button><button data-fold="close">全部收起</button></div>
+@@VIEWS@@
+<section data-panel="audit"><h2>标题与配色</h2><p>点击各栏回到正文。每栏下方可查看原始 Wiki 标记和附加的核对说明。</p>
+<div class="colors">@@COLORS@@</div><button id="source">查看整篇源码</button></section>
+<a class="top" href="#top">回到顶部 ↑</a>
+</main></div>
+<dialog><form method="dialog"><button>关闭</button></form><p>可在下方全选并复制 Wiki 源码。</p><textarea aria-label="Wiki 源码" readonly></textarea></dialog>
+<div role="status" id="status" hidden></div>
+<script type="application/json" id="wikitext">@@SOURCE@@</script>
+<script>
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const wiki=JSON.parse($('#wikitext').textContent), toc=$('#toc'), narrow=matchMedia('(max-width:850px)');
+toc.open=!narrow.matches;
+new ResizeObserver(()=>document.documentElement.style.setProperty('--nav',($('nav').offsetHeight+12)+'px')).observe($('nav'));
+function switchTo(tab){
+  all('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  all('[data-panel]').forEach(s=>s.hidden=s.dataset.panel!==tab);
+  all('[data-fold]').forEach(b=>b.hidden=tab!=='prose');
+}
+all('[data-tab]').forEach(b=>b.onclick=()=>{switchTo(b.dataset.tab);history.replaceState(null,'',location.href.split('#')[0]);window.scrollTo(0,0)});
+all('[data-fold]').forEach(b=>b.onclick=()=>all('.story').forEach(s=>s.open=b.dataset.fold==='open'));
+function jump(hash){
+  const el=document.getElementById(hash.slice(1));
+  if(!el||!el.matches('.story,.secname'))return;
+  switchTo('prose');if(el.matches('.story'))el.open=true;
+  if(narrow.matches)toc.open=false;
+  all('aside a').forEach(a=>a.classList.toggle('active',a.hash===hash));
+  el.scrollIntoView();
+}
+all('a[href^="#block-"],a[href^="#sec-"]').forEach(a=>a.onclick=e=>{
+  e.preventDefault();if(location.hash!==a.hash)location.hash=a.hash;jump(a.hash)
+});
+window.addEventListener('hashchange',()=>jump(location.hash));
+switchTo('prose');$('.story').open=true;$('aside a').classList.add('active');jump(location.hash);
+function showSource(text){
+  const box=$('textarea');box.value=text;$('dialog').showModal();box.focus();box.select();
+}
+$('#source').onclick=()=>showSource(wiki);
+let timer;
+all('[data-copy],[data-group-copy]').forEach(b=>b.onclick=async()=>{
+  const [start,end]=(b.dataset.copy||b.dataset.groupCopy).split(':').map(Number),part=wiki.slice(start,end);
+  try{
+    await navigator.clipboard.writeText(part);
+    $('#status').textContent='已复制 '+Array.from(part).length+' 字符';$('#status').hidden=false;
+    clearTimeout(timer);timer=setTimeout(()=>$('#status').hidden=true,1600)
+  }catch{showSource(part)}
+});
+function display(img){
+  const update=()=>{img.hidden=!img.naturalWidth;img.nextElementSibling.hidden=!img.hidden};
+  img.onload=img.onerror=update;update();
+}
+const pics=all('.pics img');
+pics.forEach(display);
+$('#images').hidden=!pics.some(img=>!img.hasAttribute('src'));
+$('#images').onclick=()=>{pics.filter(img=>img.hidden).forEach(img=>img.src=img.dataset.src)};
+</script>
+</body>
+</html>
