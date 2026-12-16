@@ -1,8 +1,10 @@
 # 碧蓝幻想灰机 Wiki · 船员手册经历
 
-用 Codex 整理《碧蓝幻想》角色的中文经历，按剧本核对剧情、台词与分支，生成可以粘贴到灰机 Wiki 的源码。已有源码也可以直接生成本地阅读页。
+这个 Agent Skill 用于整理《碧蓝幻想》角色的中文经历，按剧本核对剧情、台词与分支，生成可以粘贴到灰机 Wiki 的源码。已有源码也可以直接生成本地阅读页。
 
 **[下载 ZIP](https://github.com/roya233/gbf-huiji-wiki-story/archive/refs/heads/main.zip)**　·　[新手教程](docs/getting-started.md)　·　[写作规则](SKILL.md)　·　[排版与验收](references/huiji-layout.md)
+
+[兼容性与安装](#兼容性与安装)　·　[通用提示词](#通用提示词)　·　[从 TXT 生成阅读页](#从-txt-生成阅读页)
 
 ## 先看效果
 
@@ -16,17 +18,36 @@
 
 截图来自模板生成的真实页面，使用了本地配图。仓库内的 HTML 默认显示配图入口，点击「加载灰机配图」才会向灰机图床请求图片。正文、核对说明和复制功能可离线使用。
 
-## 安装到 Codex 项目
+## 兼容性与安装
 
-在你的写作项目根目录运行以下命令。已有安装的更新方法见[新手教程](docs/getting-started.md)。
+| 工具与官方文档 | 项目内的安装目录 | 验证情况 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/gbf-huiji-wiki-story/` | 已实测本地写稿、预览和校验 |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/gbf-huiji-wiki-story/` | 已核对官方格式，未在客户端跑完整流程 |
+| [Google Antigravity（反重力）](https://antigravity.google/docs/skills/) | `.agents/skills/gbf-huiji-wiki-story/` | 已核对官方格式，未在客户端跑完整流程 |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md) | `.agents/skills/gbf-huiji-wiki-story/` 或 `.dsh/skills/gbf-huiji-wiki-story/` | 已核对官方格式，未在客户端跑完整流程 |
+
+三种安装目录均已在本地运行剧情检索、HTML 生成及校验脚本。客户端能否自动发现技能、读写项目或调用终端，还取决于版本和权限设置。
+
+在**写作项目根目录**按所用工具选择一条命令。Codex、Antigravity 和 DeepSeek Harness 可以共用同一份安装。
+
+**Codex、Antigravity、DeepSeek Harness**
 
 ```sh
 git clone https://github.com/roya233/gbf-huiji-wiki-story.git .agents/skills/gbf-huiji-wiki-story
 ```
 
-重新打开项目，准备好 [BLHXFY 剧情库](https://github.com/BLHXFY-Group/BLHXFY) 后，可把下面一段发给 Codex。
+**Claude Code**
 
-> 请使用 $gbf-huiji-wiki-story，整理碧卡拉的船员手册经历。用碧卡拉、ビカラ和 Vikala 查找剧本，核对鼠耳摘戴前后的说话人和台词，区分角色剧情与活动。生成 UTF-8 灰机源码、可复制的 HTML 和逐栏核对说明。列出尚未核实的内容，只生成本地稿。
+```sh
+git clone https://github.com/roya233/gbf-huiji-wiki-story.git .claude/skills/gbf-huiji-wiki-story
+```
+
+在对应工具中重新打开写作项目，确保它能读取 [BLHXFY 剧情库](https://github.com/BLHXFY-Group/BLHXFY) 并运行 Python。使用 ZIP、DeepSeek Harness 专用目录或已有安装时，见[安装与调用说明](docs/getting-started.md#安装与调用)。
+
+## 通用提示词
+
+> 请使用 gbf-huiji-wiki-story 整理碧卡拉的船员手册经历。先读取该技能目录中的 SKILL.md，按需查看 references 并从该目录的 scripts 运行工具。用碧卡拉、ビカラ和 Vikala 查找剧本，核对鼠耳摘戴前后的说话人和台词，区分角色剧情与活动。生成 UTF-8 灰机源码、可复制的 HTML 和逐栏核对说明。列出尚未核实的内容，只生成本地稿。
 
 ## 从 TXT 生成阅读页
 

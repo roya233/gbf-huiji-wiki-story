@@ -8,8 +8,10 @@ v4 的文字简版与录制版各有 9 组，各用 8 行 `------`。个人线 4
 
 在 GBTV 根目录单独检查两页的图组分隔可用以下命令。
 
+从写作项目根目录运行，先按[安装与调用](../docs/getting-started.md#安装与调用)设置 `$skill`，按[准备汉化库](../docs/getting-started.md#3-准备汉化库)设置 `$scenes`。
+
 ```powershell
-& 'python' -X utf8 -B '.agents/skills/gbf-huiji-wiki-story/scripts/check_wiki.py' 'outputs/卡兹里拉_经历/卡兹里拉_经历_灰机Wiki源码_v4.txt' --separators
+& 'python' -X utf8 -B "$skill/scripts/check_wiki.py" 'outputs/卡兹里拉_经历/卡兹里拉_经历_灰机Wiki源码_v4.txt' --separators
 ```
 
 ## 先对题名和视角
@@ -39,5 +41,5 @@ v4 的文字简版与录制版各有 9 组，各用 8 行 `------`。个人线 4
 
 ```powershell
 $d = 'outputs/卡兹里拉_经历'
-& 'python' -X utf8 -B '.agents/skills/gbf-huiji-wiki-story/scripts/check_wiki.py' "$d/卡兹里拉_经历_灰机Wiki源码_v5.txt" --before "$d/卡兹里拉_经历_灰机Wiki源码_v4.txt" --preview "$d/卡兹里拉_经历_阅读与核对_v5.html" --csv-root "$HOME/Documents/GitHub/BLHXFY/data/scenario" --review --progression 1,2,3 --progression 4,5,6,7 --progression 8,9,10,11 --progression 17,19,20 --progression 18,21
+& 'python' -X utf8 -B "$skill/scripts/check_wiki.py" "$d/卡兹里拉_经历_灰机Wiki源码_v5.txt" --before "$d/卡兹里拉_经历_灰机Wiki源码_v4.txt" --preview "$d/卡兹里拉_经历_阅读与核对_v5.html" --csv-root "$scenes" --review --progression 1,2,3 --progression 4,5,6,7 --progression 8,9,10,11 --progression 17,19,20 --progression 18,21
 ```

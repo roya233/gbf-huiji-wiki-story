@@ -48,9 +48,11 @@
 
 在 GBTV 根目录可用已统一主角团配色的 v5 复核，换角色时替换路径。只检查源码约定时可仅传 TXT 和 `--solomon`。
 
+从写作项目根目录运行，先按[安装与调用](../docs/getting-started.md#安装与调用)设置 `$skill`，按[准备汉化库](../docs/getting-started.md#3-准备汉化库)设置 `$scenes`。
+
 ```powershell
 $d = 'outputs/凯姆_经历'
-& 'python' -X utf8 -B '.agents/skills/gbf-huiji-wiki-story/scripts/check_wiki.py' "$d/凯姆_经历_灰机Wiki源码_v5.txt" --before "$d/凯姆_经历_灰机Wiki源码_v4.txt" --preview "$d/凯姆_经历_阅读与核对_v5.html" --csv-root "$HOME/Documents/GitHub/BLHXFY/data/scenario" --review --solomon
+& 'python' -X utf8 -B "$skill/scripts/check_wiki.py" "$d/凯姆_经历_灰机Wiki源码_v5.txt" --before "$d/凯姆_经历_灰机Wiki源码_v4.txt" --preview "$d/凯姆_经历_阅读与核对_v5.html" --csv-root "$scenes" --review --solomon
 ```
 
 - `--solomon` 适用于已采用本页约定的稿件。检查已出现的异译、间章合题和有标识的姓名色，配合预览再查说话人和图例。仍须人工确认人物身份和该路线实际包含哪些场景。

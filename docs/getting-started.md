@@ -13,31 +13,61 @@
 
 ## 2. 安装 skill
 
-选择一个专用写作目录，例如 `GBF-Wiki`，用 Codex 打开。两种方法任选其一。
+### 安装与调用
 
-**下载 ZIP 安装**　把刚才解压出的整个目录改名为 `gbf-huiji-wiki-story`，放入写作目录的 `.agents/skills/`。确认中间没有多套一层 `-main` 目录。
+先用你的工具打开写作项目根目录，例如 `GBF-Wiki`。本教程按本地项目编写。云端会话还需单独提供项目文件、剧情库和 Python 环境。
 
-**Git 安装**　在写作目录打开终端，运行以下命令。
+| 工具与官方文档 | 项目内的安装目录 | 验证情况 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/gbf-huiji-wiki-story/` | 已实测本地写稿、预览和校验 |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/gbf-huiji-wiki-story/` | 已核对官方格式，未在客户端跑完整流程 |
+| [Google Antigravity（反重力）](https://antigravity.google/docs/skills/) | `.agents/skills/gbf-huiji-wiki-story/` | 已核对官方格式，未在客户端跑完整流程 |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md) | `.agents/skills/gbf-huiji-wiki-story/` 或 `.dsh/skills/gbf-huiji-wiki-story/` | 已核对官方格式，未在客户端跑完整流程 |
+
+三种安装目录均已在本地运行剧情检索、HTML 生成及校验脚本。客户端能否自动发现技能、读写项目或调用终端，还取决于版本和权限设置。
+
+**先选路径**　在写作项目根目录打开 PowerShell，按所用工具只运行下面的一个代码块。后文都用 `$skill` 指代这次安装的文件夹。换终端后需要再设置一次。
 
 ```powershell
-git clone https://github.com/roya233/gbf-huiji-wiki-story.git .agents/skills/gbf-huiji-wiki-story
+# Codex、Antigravity、DeepSeek Harness 共用
+$skill = ".agents/skills/gbf-huiji-wiki-story"
 ```
 
-安装后应能看到以下文件。
-
-```text
-GBF-Wiki/
-  .agents/skills/gbf-huiji-wiki-story/
-    SKILL.md
-    agents/openai.yaml
-    scripts/
-    templates/review.html
-    examples/
-    references/
-  outputs/
+```powershell
+# Claude Code
+$skill = ".claude/skills/gbf-huiji-wiki-story"
 ```
 
-重新打开项目或新建对话，输入 `$gbf-huiji-wiki-story`。需要更新时，Git 安装的用户先检查本地是否有修改，再运行 `git -C .agents/skills/gbf-huiji-wiki-story pull --ff-only`。ZIP 安装的用户请先备份自己的修改和稿件。
+```powershell
+# 仅为 DeepSeek Harness 安装时也可以选这一行
+$skill = ".dsh/skills/gbf-huiji-wiki-story"
+```
+
+**用 Git 安装**　选好路径后，运行一次下面的命令。若目录里已有一份安装，请先看本节末尾的更新方法。
+
+```powershell
+git clone https://github.com/roya233/gbf-huiji-wiki-story.git "$skill"
+```
+
+**用 ZIP 安装**　也可以将解压后含有 `SKILL.md` 的文件夹改名为 `gbf-huiji-wiki-story`，放到表中对应位置。保留 `references`、`scripts`、`templates` 和 `examples` 等子目录。检查文件层级时，下面两行都应显示 `True`。
+
+```powershell
+Test-Path "$skill/SKILL.md"
+Test-Path "$skill/scripts/render_preview.py"
+```
+
+### 在工具中使用
+
+安装后重新打开写作项目，或新建会话。不同工具的快捷调用写法如下。
+
+- **Codex**　在输入框选择 `$gbf-huiji-wiki-story`，随后描述任务。
+- **Claude Code**　输入 `/gbf-huiji-wiki-story`，随后描述任务。若只装在 `.agents/skills/`，请按表中 Claude Code 的路径另装一份。
+- **Google Antigravity**　可在 Customizations 中查看技能，输入 `/gbf-huiji-wiki-story` 调用。
+- **DeepSeek Harness**　从项目根目录启动，在提示词中直接写出技能名即可尝试调用。若项目有 Git 仓库，技能应位于项目的 Git 根目录下。建议在 `.agents` 与 `.dsh` 中任选一处安装，同名时项目的 `.dsh/skills/` 优先。
+
+也可以给能读写项目文件、运行命令的智能体发送第 5 节的自然语言提示词。若工具没有自动找到技能，在消息中附上表中对应目录下的 `SKILL.md` 路径。仅使用聊天模型而无法访问本地文件时，可自行运行第 6 节的脚本。
+
+**更新**　Git 用户先运行 `git -C "$skill" status --short` 检查自己的修改。确认工作区干净后，可运行 `git -C "$skill" pull --ff-only`。ZIP 用户请先备份自己的修改和稿件。建议将成稿放在写作目录的 `outputs/`，与技能文件分开。
 
 ## 3. 准备汉化库
 
@@ -49,10 +79,9 @@ GBF-Wiki/
 git clone --depth 1 https://github.com/BLHXFY-Group/BLHXFY.git BLHXFY
 ```
 
-下文从**写作目录**运行，先设置三个变量。如果剧情库放在其他位置，改第二行即可。
+下文从**写作目录**运行，沿用第 2 步选定的 `$skill`，另设置剧情库和示例目录。如果剧情库放在其他位置，改第一行即可。
 
 ```powershell
-$skill = ".agents/skills/gbf-huiji-wiki-story"
 $scenes = "BLHXFY/data/scenario"
 $examples = "$skill/examples"
 Test-Path "$skill/SKILL.md"
@@ -78,19 +107,19 @@ python -X utf8 "$skill/scripts/scene_index.py" 碧卡拉 ビカラ Vikala --root
 
 检索命中包括他人提及。根据正文确认谁在场、谁说了什么，检查各个选项怎样合流。自由任务不收录，主线、活动、羁绊及其他角色共演要分别判断。
 
-## 5. 给 Codex 的提示词
+## 5. 通用提示词
 
 ### 普通角色
 
-> 使用 $gbf-huiji-wiki-story。我的剧情目录是 BLHXFY/data/scenario。请整理碧卡拉的船员手册经历，先找旧稿，按版本和解锁顺序安排时间轴。核对每次摘戴鼠耳后的名字、发色与台词，区分真实发生和脑内预演。查清录制分 P、译者和章名，未确认的项目放到核对说明。输出 UTF-8 Wiki TXT、带复制按钮的 HTML 及核对说明，使用 --non-evoker 和 --review 验收。仅保存在本地。
+> 请读取 gbf-huiji-wiki-story 目录中的 SKILL.md，按其中的规则工作。我的剧情目录是 BLHXFY/data/scenario。请整理碧卡拉的船员手册经历，先找旧稿，按版本和解锁顺序安排时间轴。核对每次摘戴鼠耳后的名字、发色与台词，区分真实发生和脑内预演。查清录制分 P、译者和章名，未确认的项目放到核对说明。输出 UTF-8 Wiki TXT、带复制按钮的 HTML 及核对说明，使用 --non-evoker 和 --review 验收。仅保存在本地。
 
 ### 十贤者
 
-> 使用 $gbf-huiji-wiki-story，按十贤者规则校对哈泽丽拉的经历。保留个人线 Episode 合题和转世外传的独立分集，核对 Moon 的台词、画笔的来历和录制起点。对照外传 CSV 和译稿，分别列出原题、显示题及依据。保留旧稿，输出新版本和修改说明，用 --layout 及 --review 复验。
+> 请读取 gbf-huiji-wiki-story 目录中的 SKILL.md，按其中的规则校对十贤者哈泽丽拉的经历。保留个人线 Episode 合题和转世外传的独立分集，核对 Moon 的台词、画笔的来历和录制起点。对照外传 CSV 和译稿，分别列出原题、显示题及依据。保留旧稿，输出新版本和修改说明，用 --layout 及 --review 复验。
 
 ## 6. 生成并验收自己的预览
 
-沿用第 3 步的变量。以下输出写入 `outputs`，不改示例源码。第二次运行时如需覆盖自己生成的 HTML，在生成命令末尾加 `--force`。
+沿用第 2、3 步的变量。以下输出写入 `outputs`，不改示例源码。第二次运行时如需覆盖自己生成的 HTML，在生成命令末尾加 `--force`。
 
 ```powershell
 python -X utf8 "$skill/scripts/render_preview.py" "$examples/碧卡拉_示例.txt" --notes "$examples/碧卡拉_示例.json" -o "outputs/碧卡拉.html"

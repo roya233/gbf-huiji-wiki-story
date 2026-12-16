@@ -138,9 +138,11 @@ GBTV 各篇先固定主角团在尼娅篇的文字色。只给原本需要强调
 
 在 GBTV 根目录用碧卡拉 v7 验证非十贤者版式。其他角色按实际图组、展示顺序和栏目 ID 调整参数。只查源码可省去预览和引用参数。
 
+从写作项目根目录运行，先按[安装与调用](../docs/getting-started.md#安装与调用)设置 `$skill`，按[准备汉化库](../docs/getting-started.md#3-准备汉化库)设置 `$scenes`。
+
 ```powershell
 $d = 'outputs/碧卡拉_经历'
-& 'python' -X utf8 -B '.agents/skills/gbf-huiji-wiki-story/scripts/check_wiki.py' "$d/碧卡拉_经历_灰机Wiki源码_v7.txt" --non-evoker --breaks --before "$d/碧卡拉_经历_灰机Wiki源码_v6.txt" --preview "$d/碧卡拉_经历_阅读与核对_v7.html" --csv-root "$HOME/Documents/GitHub/BLHXFY/data/scenario" --review --progression 1,2 --progression 6,7 --progression 8,9 --progression 10,11 --progression 12,13
+& 'python' -X utf8 -B "$skill/scripts/check_wiki.py" "$d/碧卡拉_经历_灰机Wiki源码_v7.txt" --non-evoker --breaks --before "$d/碧卡拉_经历_灰机Wiki源码_v6.txt" --preview "$d/碧卡拉_经历_阅读与核对_v7.html" --csv-root "$scenes" --review --progression 1,2 --progression 6,7 --progression 8,9 --progression 10,11 --progression 12,13
 ```
 
 `--non-evoker` 用于非十贤者的完整稿，包含 `--layout`。它按时间轴比对个人线小标题与顺序，核对「羁绊剧情」「其他参与剧情」的位置，检查章名中的常见编号、版本和等级标签及录制显示题的 Episode 前缀。提供碧卡拉式预览时也核对时间轴、目录和分组复制范围。脚本无法单凭正文辨别遗漏的羁绊、版本归属或正式题名，须对照剧本确认。十贤者按通用版式检查，旧稿只校内容时可省略版式参数。
