@@ -502,24 +502,35 @@ def check_layout(wiki, blocks, *, review_labels=True, owner="", coverage=None):
     print(f"已核对 {len(blocks)} 栏纯色标题及录制版标注")
 
 
-def check_non_evoker(wiki, blocks, page=None):
+def check_non_evoker(wiki, blocks, page=None, *, extra_sections=()):
     """Read the full article in Vikala v6 order. The caller selects the protagonist's format."""
     tabs = TAB.split(wiki.partition("</tabber>")[0])
     need(len(tabs) >= 3 and tabs[1] == "文字简版", "--non-evoker 适用于以文字简版开头的完整稿")
     intro, text = tabs[0].partition("<tabber>")[0], tabs[2]
     headings = [plain(t).removesuffix("：") for t in
                 re.findall(r"(?m)^===(?!=)(.+?)===[ \t]*$", BLOCK.sub("", text))]
-    special = ("羁绊剧情", "其他参与剧情")
+    standard = ("羁绊剧情", "其他参与剧情")
+    games = ("碧蓝幻想GBVSR", "碧蓝幻想Relink")
+    extras = tuple(plain(t).removesuffix("：") for t in extra_sections)
+    for title in extras:
+        need(title and title not in ("个人剧情", *standard, *games),
+             f"--extra-section 只填写额外的手游章节，常规分节和衍生游戏无需指定  {title}")
+        need(title in headings, f"文字简版未找到指定的附加章节  {title}")
+    need(len(set(extras)) == len(extras), "--extra-section 不要重复指定同一章节")
+    need("自由任务" not in headings or "自由任务" in extras,
+         "默认不收录自由任务。仅当用户明确指定该页收录时，加 --extra-section 自由任务")
+    special = standard + extras + games
     personal = [t for t in headings if t not in special]
-    need(headings and headings == personal + [s for s in special if s in headings],
-         "请依次排个人线各小标题、羁绊剧情、其他参与剧情。后两节可省略，各至多一次")
+    tail = [s for s in special if s in headings]
+    need(headings and headings == personal + tail,
+         "个人线后按顺序各列一次已收录的章节（" + "、".join(special) + "）")
     need("个人剧情" not in personal, "请将个人剧情按故事小标题分节")
     if personal:
         axis = re.search(r"(?m)^个人线时间轴（按版本与解锁顺序）<br>[ \t]*\n(.+?)<br>[ \t]*$", intro)
         need(axis, "请按碧卡拉 v6 写个人线时间轴（按版本与解锁顺序）及下一行小标题")
         entries = [re.fullmatch(r"\{\{cb\|([^{}]+)\}\}", t.strip()) for t in axis[1].split("→")]
         need(all(entries), "时间轴只用 {{cb|小标题}} 和 → 连接，去掉额外的版本或编号")
-        need([plain(t[1]) for t in entries] == personal, "时间轴应与个人线小标题同名同序，排除羁绊及其他参与剧情")
+        need([plain(t[1]) for t in entries] == personal, "时间轴应与个人线小标题同名同序，排除羁绊、其他参与剧情、附加章节和衍生游戏")
     else:
         need("个人线时间轴" not in intro, "无个人剧情时不列个人线时间轴")
 
@@ -545,7 +556,9 @@ def check_non_evoker(wiki, blocks, page=None):
             for item in re.findall(r"\[https?://\S+\s+([^\]\n]+)\]", body):
                 need(not re.match(r"^(?:Episode|EP\.?)\d+[：:]", plain(item), re.I),
                      f"录制显示题请直接写章名，保留分 P、时间点和署名  {item}")
-    print(f"非十贤者版式  个人线 {len(personal)} 节，羁绊剧情 {headings.count(special[0])} 节，其他参与剧情 {headings.count(special[1])} 节")
+    print(f"非十贤者版式  个人线 {len(personal)} 节，羁绊剧情 {headings.count(standard[0])} 节，"
+          f"其他参与剧情 {headings.count(standard[1])} 节，附加章节 {len(extras)} 节，"
+          f"衍生游戏 {sum(s in headings for s in games)} 节")
     if page is None:
         return
 
@@ -762,10 +775,14 @@ def main():
     ap.add_argument("--bili-coverage", metavar="M/N", help="已核实有 B 站中文翻译视频的个人剧情话数/总话数，按至少 80%% 检查推荐")
     ap.add_argument("--layout", action="store_true", help="检查纯色标题、录制版标注和有图页签的章节分隔，提示头像上方的文字、独立道具图、宣传横幅和活动 Logo 宽度问题")
     ap.add_argument("--non-evoker", action="store_true", help="按碧卡拉 v6 检查非十贤者完整稿的时间轴、分节和无编号标题，包含 --layout")
+    ap.add_argument("--extra-section", action="append", default=[], metavar="标题",
+                    help="与 --non-evoker 合用，按顺序指定额外的手游三级标题，每节一次。GBVSR 和 Relink 自动识别")
     ap.add_argument("--separators", action="store_true", help="检查各页签相邻的头像或活动图组之间是否独占一行写 ------")
     ap.add_argument("--progression", action="append", default=[], metavar="ID,ID,...",
                     help="按页面顺序检查同组标题逐栏由浅到深，可重复指定多组")
     args = ap.parse_args()
+    if args.extra_section and not args.non_evoker:
+        ap.error("--extra-section 需要同时指定 --non-evoker")
     if args.review and not args.preview:
         ap.error("--review 需要同时指定 --preview")
     if args.csv_root and not args.preview:
@@ -804,7 +821,7 @@ def main():
             check_progression(blocks, group)
         solomon_ids = check_solomon(wiki, blocks) if args.solomon else None
         if args.non_evoker:
-            check_non_evoker(wiki, blocks, page)
+            check_non_evoker(wiki, blocks, page, extra_sections=args.extra_section)
         if args.preview:
             with ZipFile(args.ai_zip) if args.ai_zip else nullcontext() as archive:
                 preview(wiki, blocks, page, args.csv_root.resolve() if args.csv_root else None,

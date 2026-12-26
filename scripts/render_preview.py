@@ -52,7 +52,18 @@ def inline(text):
     return "".join(parts)
 
 
-def pictures(line, images):
+# Recognize the handbook's image/fallback pair only when both lead to the
+# same page. Do not inject styles or HTML from the Wiki into the preview.
+MEDIA_PAIR = re.compile(
+    r'^\{\{#ifexist:Media:(?P<file>[^|\n{}]+)\|\n'
+    r'(?P<frame><div class="(?:vs|rl)-mark"[^>\n]*>\n)?'
+    r'(?P<picture><center>\[\[File:(?P=file)\|link=(?P<url>https?://[^\s|\]]+)\|[^\]\n]*\]\]</center>)\n'
+    r'(?(frame)</div>\n)'
+    r'\|<center>\[(?P=url) (?P<label>[^\]\n]+)\]</center>\}\}[ \t]*$', re.M,
+)
+
+
+def pictures(line, images, *, framed=False, fallback="查看配图 ↗"):
     row = []
     for filename, opts in FILES.findall(line):
         name = filename[0].upper() + filename[1:].replace(" ", "_")
@@ -74,24 +85,38 @@ def pictures(line, images):
                 src_tag = ""
         else:
             src_tag = ""
+        frame = ""
+        if framed:
+            width = 140
+            frame = (' style="box-sizing:border-box;height:74px;object-fit:contain;'
+                     'padding:0 5px;border:1px solid #b19055;background:#f8fbff"')
         row.append(f'<a href="{href}" title="{esc(name)}"><img data-src="{src}"{src_tag} '
-                   f'width="{width}" alt="" hidden><span>查看配图 ↗</span></a>')
+                   f'width="{width}"{frame} alt="" hidden><span>{esc(fallback)}</span></a>')
     return '<div class="pics">' + "".join(row) + "</div>"
 
 
 def lines(text, images):
-    result = []
+    result, start = [], 0
+    for match in MEDIA_PAIR.finditer(text):
+        result.extend(ordinary_lines(text[start:match.start()], images))
+        result.append(pictures(match["picture"], images, framed=bool(match["frame"]),
+                               fallback=match["label"]))
+        start = match.end()
+    result.extend(ordinary_lines(text[start:], images))
+    return "".join(result)
+
+
+def ordinary_lines(text, images):
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
             continue
         if line.startswith("<center>[[File:"):
-            result.append(pictures(line, images))
+            yield pictures(line, images)
         elif line == "------":
-            result.append("<hr>")
+            yield "<hr>"
         else:
-            result.append('<div class="line">' + inline(line.lstrip("*").removesuffix("<br>")) + "</div>")
-    return "".join(result)
+            yield '<div class="line">' + inline(line.lstrip("*").removesuffix("<br>")) + "</div>"
 
 
 def embed(value):
@@ -107,6 +132,8 @@ def build(wiki, name, images=None, notes=None):
               for t, stop in zip(tabs, [n.start() for n in tabs[1:]] + [end])]
     intro = wiki.partition("<tabber>")[0]
     personal = re.search(r"个人线时间轴（按版本与解锁顺序）<br>\s*\n([^\n]+)", intro)
+    # Only the headings listed by the author belong to the personal timeline.
+    route_titles = {check.plain(part) for part in personal[1].split("→")} if personal else set()
     if personal:
         intro = intro.replace(personal[0], "")
     intro = intro.replace("==经历==", "")
@@ -134,7 +161,7 @@ def build(wiki, name, images=None, notes=None):
         section = bodies[0][heading.end():stop]
         label = re.sub("<[^>]*>|'{2,3}", "", heading[1]).strip().removesuffix("：")
         label = esc(label)
-        if personal and label not in ("羁绊剧情", "其他参与剧情"):
+        if check.plain(label) in route_titles:
             route.append(f'<a href="#sec-{n}">{label}</a>')
         menu.append(f"<h3>{label}</h3>")
         main.append(f'<div class="secname" id="sec-{n}"><h2>{label}</h2>{button("复制本节")}</div>')

@@ -105,7 +105,7 @@ python -X utf8 "$skill/scripts/scene_index.py" 哈泽丽拉 ハーゼリーラ -
 python -X utf8 "$skill/scripts/scene_index.py" 安苏莉亚 安苏利雅 安苏莉娅 アンスリア Anthuria --root "$scenes" --mentions --skip-seasonal
 ```
 
-检索命中包括他人提及。根据正文确认谁在场、谁说了什么，检查各个选项怎样合流。自由任务不收录，主线、活动、羁绊及其他角色共演要分别判断。
+检索命中包括他人提及。根据正文确认谁在场、谁说了什么，检查各个选项怎样合流。角色短暂出场时，补读前因及后续，只保留理解这段经历所需的背景。自由任务默认不收录，主线、活动、羁绊及其他角色共演要分别判断。
 
 ## 5. 通用提示词
 
@@ -118,6 +118,8 @@ python -X utf8 "$skill/scripts/scene_index.py" 安苏莉亚 安苏利雅 安苏�
 > 请读取 gbf-huiji-wiki-story 目录中的 SKILL.md，按其中的规则校对十贤者哈泽丽拉的经历。保留个人线 Episode 合题和转世外传的独立分集，核对 Moon 的台词、画笔的来历和录制起点。对照外传 CSV 和译稿，分别列出原题、显示题及依据。保留旧稿，输出新版本和修改说明，用 --layout 及 --review 复验。
 
 ## 6. 生成并验收自己的预览
+
+个人线时间轴只列手游个人线。收录衍生游戏时，按[衍生游戏剧情](../references/huiji-layout.md#衍生游戏剧情)放在末尾。校验脚本自动识别「碧蓝幻想GBVSR」「碧蓝幻想Relink」。如用户另行指定手游附加章节，在 `check_wiki.py` 的 `--non-evoker` 后按顺序逐个添加 `--extra-section "标题"`。
 
 沿用第 2、3 步的变量。以下输出写入 `outputs`，不改示例源码。第二次运行时如需覆盖自己生成的 HTML，在生成命令末尾加 `--force`。
 
