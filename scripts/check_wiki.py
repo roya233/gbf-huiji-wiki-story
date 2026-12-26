@@ -15,6 +15,9 @@ from zipfile import BadZipFile, ZipFile
 BLOCK = re.compile(r"(?ms)^[^\S\r\n]*\{\{HuijiCollapsed[^\S\r\n]*\n.*?^[^\S\r\n]*\}\}[^\S\r\n]*$")
 FIELD = re.compile(r"(?m)^[^\S\r\n]*\|(title|ID|style|text|text-style|title-style|body-style)[^\S\r\n]*=")
 TAB = re.compile(r"(?m)^\|-\|(.+?)=[^\S\r\n]*\n")
+SECTION = re.compile(r"(?m)^===(?!=)(.+?)===[ \t]*$")
+NOVELS = "官方番外小说"
+GAMES = ("碧蓝幻想VSR", "碧蓝幻想Relink")
 TAG = re.compile(r'<a class="tag" href="([^"]+)"[^>]*>([^<]*)</a>')
 
 
@@ -485,6 +488,47 @@ def review_event_logos(outside):
             print(f"提示  请核对活动 Logo {name} 的宽度，应与角色头像同宽（{portrait}px）")
 
 
+def section_titles(text):
+    # Preserve offsets while ignoring headings quoted inside a story.
+    masked = BLOCK.sub(lambda m: " " * len(m[0]), text)
+    return [(plain(m[1]).removesuffix("："), m.start(), m.end()) for m in SECTION.finditer(masked)]
+
+
+def check_novels(text):
+    """Check the prose tab for either handbook layout, without inferring cast from file IDs."""
+    sections = section_titles(text)
+    titles = [s[0] for s in sections]
+    if NOVELS not in titles:
+        return
+    i = titles.index(NOVELS)
+    need(titles[i:] == [NOVELS] + [g for g in GAMES if g in titles],
+         "官方番外小说应单列一次，排在全部手游剧情之后、碧蓝幻想VSR 和碧蓝幻想Relink 之前")
+    _, heading, start_body = sections[i]
+    stop = sections[i + 1][1] if i + 1 < len(sections) else len(text)
+    body = text[start_body:stop]
+    # A moved story keeps its old text and may receive a different fold ID.
+    def identity(fold):
+        fields = dict(raw_fields(fold))
+        return plain(fields["title"]), plain(fields["text"])
+
+    earlier = {identity(fold) for fold in BLOCK.finditer(text, 0, heading)}
+    seen = set()
+    start = 0
+    for fold in BLOCK.finditer(body):
+        name, prose = identity(fold)
+        need((name, prose) not in earlier, f"请移入原栏，勿在前文重复保留同一篇小说  {name}")
+        need(name not in seen, f"官方番外小说重复收录  {name}")
+        seen.add(name)
+        images = re.findall(r"(?i)\[\[(?:File|文件|图像):[^\]\n]+\]\]", body[start:fold.start()])
+        need(len(images) == 1, f"官方番外小说每篇配一张主角或次主角头像  {name}")
+        need(re.search(r"(?i)\|\s*link\s*=\s*[^|\]\s]", images[0]),
+             f"官方番外小说头像应链接到该篇中译  {name}")
+        start = fold.end()
+    need(seen, "官方番外小说为空，无相关短篇时省略该节")
+    need(not re.search(r"(?i)\[\[(?:File|文件|图像):", body[start:]), "官方番外小说末尾有未配正文的图片")
+    print(f"官方番外小说  {len(seen)} 篇，已检查单图和链接字段")
+
+
 def check_layout(wiki, blocks, *, review_labels=True, owner="", coverage=None):
     """Check current title and recording conventions without rewriting archived drafts."""
     for key, block in blocks.items():
@@ -492,13 +536,18 @@ def check_layout(wiki, blocks, *, review_labels=True, owner="", coverage=None):
         need(re.fullmatch(r"#[0-9a-f]{6}", css.get("background-color", ""))
              and css.get("background-image", "none") == "none" and "background" not in css,
              f"ID {key} 标题须用单一纯色 background-color，去掉渐变或其他背景图")
-    outside = BLOCK.sub("{{HuijiCollapsed}}", wiki.partition("</tabber>")[0])
+    article = wiki.partition("</tabber>")[0]
+    outside = BLOCK.sub("{{HuijiCollapsed}}", article)
     check_recording_labels(outside, owner, coverage)
     tabs = TAB.split(outside)[1:] or ["正文", outside]
     for name, text in zip(tabs[::2], tabs[1::2]):
         if review_labels:
             review_portrait_labels(text, "", name)
     review_event_logos(outside)
+    if NOVELS in outside:
+        raw_tabs = TAB.split(article)
+        if len(raw_tabs) >= 3 and raw_tabs[1] == "文字简版":
+            check_novels(raw_tabs[2])
     print(f"已核对 {len(blocks)} 栏纯色标题及录制版标注")
 
 
@@ -507,19 +556,20 @@ def check_non_evoker(wiki, blocks, page=None, *, extra_sections=()):
     tabs = TAB.split(wiki.partition("</tabber>")[0])
     need(len(tabs) >= 3 and tabs[1] == "文字简版", "--non-evoker 适用于以文字简版开头的完整稿")
     intro, text = tabs[0].partition("<tabber>")[0], tabs[2]
-    headings = [plain(t).removesuffix("：") for t in
-                re.findall(r"(?m)^===(?!=)(.+?)===[ \t]*$", BLOCK.sub("", text))]
+    headings = [t for t, _, _ in section_titles(text)]
     standard = ("羁绊剧情", "其他参与剧情")
-    games = ("碧蓝幻想VSR", "碧蓝幻想Relink")
     extras = tuple(plain(t).removesuffix("：") for t in extra_sections)
     for title in extras:
-        need(title and title not in ("个人剧情", *standard, *games),
+        need(title and title not in ("个人剧情", *standard, *GAMES),
              f"--extra-section 只填写额外的手游章节，常规分节和衍生游戏无需指定  {title}")
         need(title in headings, f"文字简版未找到指定的附加章节  {title}")
     need(len(set(extras)) == len(extras), "--extra-section 不要重复指定同一章节")
+    # Accept older commands that explicitly listed the novel section last.
+    need(NOVELS not in extras[:-1], "官方番外小说应在所有手游附加章节之后")
+    extras = tuple(t for t in extras if t != NOVELS)
     need("自由任务" not in headings or "自由任务" in extras,
          "默认不收录自由任务。仅当用户明确指定该页收录时，加 --extra-section 自由任务")
-    special = standard + extras + games
+    special = standard + extras + (NOVELS,) + GAMES
     personal = [t for t in headings if t not in special]
     tail = [s for s in special if s in headings]
     need(headings and headings == personal + tail,
@@ -530,7 +580,7 @@ def check_non_evoker(wiki, blocks, page=None, *, extra_sections=()):
         need(axis, "请按碧卡拉 v6 写个人线时间轴（按版本与解锁顺序）及下一行小标题")
         entries = [re.fullmatch(r"\{\{cb\|([^{}]+)\}\}", t.strip()) for t in axis[1].split("→")]
         need(all(entries), "时间轴只用 {{cb|小标题}} 和 → 连接，去掉额外的版本或编号")
-        need([plain(t[1]) for t in entries] == personal, "时间轴应与个人线小标题同名同序，排除羁绊、其他参与剧情、附加章节和衍生游戏")
+        need([plain(t[1]) for t in entries] == personal, "时间轴应与个人线小标题同名同序，排除羁绊、其他参与剧情、附加章节、官方番外小说和衍生游戏")
     else:
         need("个人线时间轴" not in intro, "无个人剧情时不列个人线时间轴")
 
@@ -558,7 +608,7 @@ def check_non_evoker(wiki, blocks, page=None, *, extra_sections=()):
                      f"录制显示题请直接写章名，保留分 P、时间点和署名  {item}")
     print(f"非十贤者版式  个人线 {len(personal)} 节，羁绊剧情 {headings.count(standard[0])} 节，"
           f"其他参与剧情 {headings.count(standard[1])} 节，附加章节 {len(extras)} 节，"
-          f"衍生游戏 {sum(s in headings for s in games)} 节")
+          f"官方番外小说 {headings.count(NOVELS)} 节，衍生游戏 {sum(s in headings for s in GAMES)} 节")
     if page is None:
         return
 
@@ -776,7 +826,7 @@ def main():
     ap.add_argument("--layout", action="store_true", help="检查纯色标题、录制版标注和有图页签的章节分隔，提示头像上方的文字、独立道具图、宣传横幅和活动 Logo 宽度问题")
     ap.add_argument("--non-evoker", action="store_true", help="按碧卡拉 v6 检查非十贤者完整稿的时间轴、分节和无编号标题，包含 --layout")
     ap.add_argument("--extra-section", action="append", default=[], metavar="标题",
-                    help="与 --non-evoker 合用，按顺序指定额外的手游三级标题，每节一次。碧蓝幻想VSR 和 碧蓝幻想Relink 自动识别")
+                    help="与 --non-evoker 合用，按顺序指定额外的手游三级标题，每节一次。官方番外小说、碧蓝幻想VSR 和 碧蓝幻想Relink 自动识别")
     ap.add_argument("--separators", action="store_true", help="检查各页签相邻的头像或活动图组之间是否独占一行写 ------")
     ap.add_argument("--progression", action="append", default=[], metavar="ID,ID,...",
                     help="按页面顺序检查同组标题逐栏由浅到深，可重复指定多组")

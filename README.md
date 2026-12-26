@@ -61,6 +61,7 @@ python -X utf8 scripts/check_wiki.py "examples/安苏莉亚_示例.txt" --non-ev
 - [scene_index.py](scripts/scene_index.py) 按目录名、角色署名和正文提及查找 CSV。
 - [render_preview.py](scripts/render_preview.py) 生成单文件 HTML，可选嵌入本地图片及逐栏核对说明。
 - [check_wiki.py](scripts/check_wiki.py) 检查折叠、标题色、图组和复制范围。十贤者使用 `--layout`，其他角色使用 `--non-evoker`。
+- [官方番外小说](references/huiji-layout.md#官方番外小说) 说明场刊、纪念册及官网短篇的收录、选图和署名。该节放在手游剧情末尾、衍生游戏之前。
 - [排版与验收](references/huiji-layout.md#衍生游戏剧情) 说明《GBVS》《GBVSR》共通剧情如何合并、《Relink》如何单列。自由任务默认不收录。
 
 本仓库不含完整游戏剧本、汉化库和独立游戏图片。示例由 AI 根据现有稿件节选改写，原作、译稿和录制出处见[示例说明](docs/getting-started.md#示例来源)。脚本不向 Wiki 投稿，发布前请人工复核原文和署名。
