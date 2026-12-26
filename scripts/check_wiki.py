@@ -510,7 +510,7 @@ def check_non_evoker(wiki, blocks, page=None, *, extra_sections=()):
     headings = [plain(t).removesuffix("：") for t in
                 re.findall(r"(?m)^===(?!=)(.+?)===[ \t]*$", BLOCK.sub("", text))]
     standard = ("羁绊剧情", "其他参与剧情")
-    games = ("碧蓝幻想GBVSR", "碧蓝幻想Relink")
+    games = ("碧蓝幻想VSR", "碧蓝幻想Relink")
     extras = tuple(plain(t).removesuffix("：") for t in extra_sections)
     for title in extras:
         need(title and title not in ("个人剧情", *standard, *games),
@@ -776,7 +776,7 @@ def main():
     ap.add_argument("--layout", action="store_true", help="检查纯色标题、录制版标注和有图页签的章节分隔，提示头像上方的文字、独立道具图、宣传横幅和活动 Logo 宽度问题")
     ap.add_argument("--non-evoker", action="store_true", help="按碧卡拉 v6 检查非十贤者完整稿的时间轴、分节和无编号标题，包含 --layout")
     ap.add_argument("--extra-section", action="append", default=[], metavar="标题",
-                    help="与 --non-evoker 合用，按顺序指定额外的手游三级标题，每节一次。GBVSR 和 Relink 自动识别")
+                    help="与 --non-evoker 合用，按顺序指定额外的手游三级标题，每节一次。碧蓝幻想VSR 和 碧蓝幻想Relink 自动识别")
     ap.add_argument("--separators", action="store_true", help="检查各页签相邻的头像或活动图组之间是否独占一行写 ------")
     ap.add_argument("--progression", action="append", default=[], metavar="ID,ID,...",
                     help="按页面顺序检查同组标题逐栏由浅到深，可重复指定多组")
