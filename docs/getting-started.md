@@ -131,6 +131,8 @@ python -X utf8 "$skill/scripts/render_preview.py" "$examples/哈泽丽拉_示例
 python -X utf8 "$skill/scripts/check_wiki.py" "$examples/哈泽丽拉_示例.txt" --layout --breaks --preview "outputs/哈泽丽拉.html" --review
 ```
 
+两份示例均按剧情分组展示录制配图。补图时保留原有分 P 与署名。先用 `--links` 列出站内入口，再逐个核对真实落点。若安装了配套上传工具，按[资料链接核对](../references/huiji-layout.md#资料链接核对)区分本地检查、发布前检查和站内回读。
+
 将示例路径换成自己的 TXT 即可。生成器支持本站约定的多行 `HuijiCollapsed`、三级标题、色号、图组及以「文字简版」开头的 `tabber`。其他 MediaWiki 模板可能仅显示文字。源码以 UTF-8 读取，换行统一为 LF。修改正文后请从 TXT 重新生成，直接编辑 HTML 会使显示与复制内容失去同步。
 
 | 可选参数 | 用法 |

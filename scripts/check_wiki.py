@@ -9,7 +9,7 @@ import sys
 from contextlib import nullcontext
 from pathlib import Path
 from statistics import median
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit, parse_qs
 from zipfile import BadZipFile, ZipFile
 
 BLOCK = re.compile(r"(?ms)^[^\S\r\n]*\{\{HuijiCollapsed[^\S\r\n]*\n.*?^[^\S\r\n]*\}\}[^\S\r\n]*$")
@@ -607,9 +607,195 @@ def check_novels(text):
     print(f"官方番外小说  {len(seen)} 篇，已检查单图和链接字段")
 
 
+# The publication checker consumes this same inventory. Count occurrences, not just files.
+ART = re.compile(r"\[\[\s*(?:File|Image|文件|图像|檔案|圖像):\s*([^|\]\n]+)([^\]]*)\]\]", re.I)
+WIKILINK = re.compile(r"\[\[\s*([^\]|\n]+)(?:\|[^\]]*)?\]\]")
+HYPERLINK = re.compile(r"(?<!\[)\[((?:https?:)?//[^\s\]]+)(?:\s+[^\]]*)?\]", re.I)
+FILE_TEST = re.compile(r"\{\{\s*#ifexist\s*:\s*(?:Media|File|Image|媒体|媒體|文件|图像|檔案):\s*([^|\n}]+)", re.I)
+DIVIDER = re.compile(r"(?m)^[ \t]*------[ \t]*$")
+MAIN_ARCS = ("苍之少女", "晓之空", "星之旅人", "空与地之契")
+
+
+def mask_source(text):
+    return re.sub(r"<!--.*?-->|<nowiki\b[^>]*>.*?</nowiki>", blank, text, flags=re.S | re.I)
+
+
+def blank(match):
+    return re.sub(r"[^\n]", " ", match[0])
+
+
+def file_key(name):
+    name = re.sub(r"[ _]+", "_", html.unescape(name.strip()))
+    return name[:1].upper() + name[1:]
+
+
+def check_groups(wiki, starts=()):
+    """Check independent visual groups without requiring an image for every fold."""
+    text = mask_source(wiki).partition("</tabber>")[0]
+    tabs = TAB.split(text)
+    problems, notes, first_blocks = [], [], set()
+    for label, body in zip(tabs[1::2], tabs[2::2]):
+        movie = label.startswith("录制版")
+        if not movie and label != "文字简版":
+            continue
+        # Never split on a line of dashes inside a story. An inline icon is not a cover.
+        outside = BLOCK.sub(blank, body)
+        rules = list(DIVIDER.finditer(outside))
+        begins = [0] + [m.end() for m in rules]
+        ends = [m.start() for m in rules] + [len(body)]
+        for number, (lo, hi) in enumerate(zip(begins, ends), 1):
+            chunk = body[lo:hi]
+            groups = list(BLOCK.finditer(chunk))
+            free = outside[lo:hi]
+            pics = [m for m in ART.finditer(free) if not re.search(r"\|\s*[1-4]?\dpx\s*(?=\||$)", m[2], re.I)]
+            where = f"{label}第 {number} 组"
+            if movie:
+                if not pics:
+                    problems.append(where + " 缺少录制配图。按对应版本、主线篇章或活动配图，保留文字入口、分 P 与署名")
+                continue
+            if not groups:
+                if pics:
+                    problems.append(where + " 有图但没有对应折叠栏")
+                continue
+            fields = [dict(raw_fields(m)) for m in groups]
+            key = fields[0]["ID"].strip()
+            name = plain(fields[0]["title"])
+            if not pics or pics[0].start() > groups[0].start():
+                problems.append(f"{where} ID {key}《{name}》前缺少独立配图")
+                continue
+            first_blocks.add(key)
+            for heading in SECTION.finditer(free):
+                if not any(heading.end() <= pic.start() < groups[0].start() for pic in pics):
+                    problems.append(f"{where} 小标题《{plain(heading[1])}》应在本组图和首栏之前")
+            cover = file_key(pics[0][1])
+            if cover == "FreeQuestRadioJP.png":
+                notes.append(f"{where} 请逐项确认属于广播联动任务，普通自由任务不能套用广播标志")
+            if len(fields) > 1 and re.match(r"Main[-_]\d", cover, re.I):
+                rest = [(v["ID"].strip(), plain(v["title"])) for v in fields[1:]]
+                # A fold already representing a complete arc can mask a later unrelated work.
+                if name in MAIN_ARCS:
+                    for other, title in rest:
+                        if not title.startswith(name) and not re.match(r"^(?:第.+[话章]|Episode|EP\d)", title, re.I):
+                            problems.append(f"{where} ID {other}《{title}》紧跟完整主线《{name}》共用主线图，请核实归属并拆开独立剧情")
+                else:
+                    notes.append(f"{where} 多栏共用主线图，请核对是否同篇分章")
+    for key in starts:
+        if key not in first_blocks:
+            problems.append(f"已指定的独立剧情 ID {key} 应在文字简版单独起组，配图后紧跟该栏")
+    return problems, notes
+
+
+def recording_entries(wiki):
+    tabs = TAB.split(mask_source(wiki).partition("</tabber>")[0])
+    values = []
+    for label, body in zip(tabs[1::2], tabs[2::2]):
+        if label.startswith("录制版"):
+            text = ART.sub("", body)
+            entries = list(HYPERLINK.finditer(text)) + list(WIKILINK.finditer(text))
+            values.extend(m[0] for m in sorted(entries, key=lambda x: x.start()))
+    return values
+
+
+def resources(wiki, starts=()):
+    """Describe literal MediaWiki links, including rendered-blue links that may still return 404."""
+    src = mask_source(wiki)
+    tabs = list(TAB.finditer(src))
+    ends = [t.start() for t in tabs] + [src.find("</tabber>", tabs[-1].end()) if tabs else len(src)]
+    art, links, tests, manual = [], [], [], []
+    problems, notes = check_groups(src, starts)
+    folds = list(BLOCK.finditer(src))
+    if tabs:
+        from contextlib import redirect_stdout
+        try:
+            with redirect_stdout(io.StringIO()):
+                parse(src)
+                check_separators(src, require_groups=False)
+            if "</tabber>" not in src:
+                problems.append("缺少页签结束标记")
+        except ValueError as exc:
+            problems.append(str(exc))
+
+    def location(pos):
+        tab = next((t[1] for t, stop in zip(tabs, ends[1:]) if t.end() <= pos < stop), "")
+        return {"tab": tab, "line": 1 + src.count("\n", 0, pos)}
+
+    def add(raw, kind, point):
+        target = html.unescape(raw.strip())
+        if not target:
+            return
+        if any(ch in target for ch in "{}"):
+            manual.append(dict(point, kind=kind, reason="模板生成的目标须核对渲染结果"))
+            return
+        if target.startswith("#"):
+            return  # in-page reading guides use review_story_order
+        if target.startswith("//"):
+            target = "https:" + target
+        if re.match(r"(?i)^https?://", target):
+            try:
+                u = urlsplit(target)
+                if u.hostname != "gbf.huijiwiki.com":
+                    links.append(dict(point, kind=kind, scope="external", target=target))
+                    return
+                query = parse_qs(u.query, keep_blank_values=True)
+                if u.username or u.password or u.port not in (None, 80, 443) or set(query) - {"title"}:
+                    raise ValueError
+                if u.path.startswith("/wiki/") and not query:
+                    title = unquote(u.path[6:])
+                elif u.path == "/index.php" and len(query.get("title", [])) == 1:
+                    title = query["title"][0]
+                else:
+                    raise ValueError
+                anchor = unquote(u.fragment)
+            except ValueError:
+                manual.append(dict(point, kind=kind, reason="非常规站内 URL，请手动检查参数和落点"))
+                return
+        else:
+            title, _, anchor = target.lstrip(":").partition("#")
+            title, anchor = unquote(title), unquote(anchor)
+        title = re.sub(r"[ _]+", "_", title.strip())
+        if not title or re.search(r"[\[\]{}\\?#|\x00-\x1f]", title) or re.match(r"^(特殊|Special|特別):", title, re.I):
+            manual.append(dict(point, kind=kind, reason="特殊页或非常规标题"))
+            return
+        links.append(dict(point, kind=kind, scope="huiji", target=title, anchor=anchor))
+
+    for test in FILE_TEST.finditer(src):
+        tests.append(dict(location(test.start()), name=file_key(test[1])))
+    for m in ART.finditer(src):
+        point = location(m.start())
+        if any(ch in m[1] for ch in "{}"):
+            manual.append(dict(point, kind="配图", reason="动态文件名"))
+            continue
+        image = file_key(m[1])
+        size = re.search(r"\|\s*(\d+)px\s*(?=\||$)", m[2], re.I)
+        link = re.search(r"\|\s*link\s*=\s*([^|]*)", m[2], re.I)
+        raw = html.unescape(link[1].strip()) if link else None
+        prior = None
+        if point["tab"] == "文字简版" and not any(f.start() <= m.start() < f.end() for f in folds):
+            prior = sum(f.end() <= m.start() for f in folds)
+        art.append(dict(point, name=image, width=int(size[1]) if size else None, link=raw, afterFolds=prior,
+                        conditional=any(t["name"] == image and t["tab"] == point["tab"] for t in tests)))
+        if raw:
+            add(raw, "配图", point)
+    outside = ART.sub(blank, src)
+    for m in WIKILINK.finditer(outside):
+        add(m[1], "站内文字", location(m.start()))
+    for m in HYPERLINK.finditer(outside):
+        add(m[1], "网址文字", location(m.start()))
+    return {"schema": 1, "tabs": [t[1] for t in tabs], "folds": len(folds), "refs": art, "conditions": tests,
+            "links": sorted(links, key=lambda x: x["line"]), "errors": problems, "review": notes, "manual": manual}
+
+
+def require_groups(wiki, starts=()):
+    problems, notes = check_groups(wiki, starts)
+    for note in notes:
+        print("提示  " + note)
+    need(not problems, "\n".join(problems))
+
+
 def check_layout(wiki, blocks, *, review_labels=True, owner="", coverage=None):
     """Check current title and recording conventions without rewriting archived drafts."""
     review_story_order(wiki, blocks)
+    require_groups(wiki)
     for key, block in blocks.items():
         css = props(block.get("title-style", "").lower())
         need(re.fullmatch(r"#[0-9a-f]{6}", css.get("background-color", ""))
@@ -843,6 +1029,8 @@ def preview(wiki, blocks, page, root, review=False, ai_zip=None, solomon_ids=Non
     source = re.search(r'<script[^>]* id="wikitext"[^>]*>(.*?)</script>', page, re.S)
     need(source and json.loads(source[1]) == wiki, "预览内嵌的 Wiki 源码与文本稿不一致")
     review_story_order(wiki, blocks, page)
+    if review:
+        require_groups(wiki)
     ranges = re.findall(r'data-copy="(\d+):(\d+)"', page)
     parts = list(copy_parts(wiki))
     need(len(ranges) == len(parts), f"复制范围数量不符，应为 {len(parts)}，实际 {len(ranges)}")
@@ -917,6 +1105,11 @@ def main():
     ap.add_argument("--breaks", action="store_true", help="查看正文分段与硬换行，配合 --before 区分换行和其他改动")
     ap.add_argument("--bili-coverage", metavar="M/N", help="已核实有 B 站中文翻译视频的个人剧情话数/总话数，按至少 80%% 检查推荐")
     ap.add_argument("--layout", action="store_true", help="检查纯色标题、录制版标注和有图页签的章节分隔，提示头像上方的文字、独立道具图、宣传横幅和活动 Logo 宽度问题")
+    ap.add_argument("--group-start", action="append", default=[], metavar="ID",
+                    help="指定必须配图并独立起组的折叠 ID，可重复传入")
+    ap.add_argument("--keep-recordings", action="store_true", help="与 --before 合用，核对录制文字链接、分 P 及顺序不变")
+    ap.add_argument("--links", action="store_true", help="列出拟核对的站内文字、完整网址与配图跳转，离线不判断网页是否可用")
+    ap.add_argument("--audit-json", action="store_true", help="仅输出配图、条件、链接和分组问题的 JSON，用于发布前后核对")
     ap.add_argument("--non-evoker", action="store_true", help="按碧卡拉 v6 检查非十贤者完整稿的时间轴、分节和无编号标题，包含 --layout")
     ap.add_argument("--timeline", action="store_true", help="按正文顺序对读前栏末尾、后栏开头和阅读提示，剧情先后须查剧本")
     ap.add_argument("--story-order", action="append", default=[], metavar="ID,ID,...",
@@ -927,6 +1120,10 @@ def main():
     ap.add_argument("--progression", action="append", default=[], metavar="ID,ID,...",
                     help="按页面顺序检查同组标题逐栏由浅到深，可重复指定多组")
     args = ap.parse_args()
+    if args.keep_recordings and not args.before:
+        ap.error("--keep-recordings 需要 --before")
+    if args.audit_json and any(v for k, v in vars(args).items() if k not in {"wiki", "audit_json", "group_start"}):
+        ap.error("--audit-json 单独运行，可带 --group-start")
     if args.extra_section and not args.non_evoker:
         ap.error("--extra-section 需要同时指定 --non-evoker")
     if args.review and not args.preview:
@@ -937,10 +1134,24 @@ def main():
         ap.error("--ai-zip 需要同时指定 --preview")
     try:
         wiki = read(args.wiki)
+        if args.audit_json or args.links:
+            inventory = resources(wiki, args.group_start)
+            if args.audit_json:
+                print(json.dumps(inventory, ensure_ascii=False))
+                return int(bool(inventory["errors"]))
+            internal = [v for v in inventory["links"] if v["scope"] == "huiji"]
+            for item in internal:
+                dest = item["target"] + ("#" + item["anchor"] if item["anchor"] else "")
+                print(f'行 {item["line"]}  {item["tab"] or "页首"}  {item["kind"]}  {dest}')
+            for item in inventory["manual"]:
+                print(f'待人工核对  行 {item["line"]}  {item["reason"]}')
+            print(f'离线清单  {len(internal)} 处站内跳转，{len(inventory["refs"])} 处图片，均未联网验证')
+        if args.group_start:
+            require_groups(wiki, args.group_start)
         if args.party or args.review:
             count = check_party_names(wiki)
             print(f"主角团姓名或直接署名 {count} 处，其余台词需对照预览或原文核对")
-            if args.party and not any((args.before, args.preview, args.layout, args.non_evoker, args.timeline, args.story_order,
+            if args.party and not any((args.before, args.preview, args.layout, args.non_evoker, args.timeline, args.story_order, args.links, args.group_start,
                                       args.separators, args.progression, args.breaks, args.solomon, args.bili_coverage)):
                 return 0
         blocks = parse(wiki)
@@ -955,6 +1166,10 @@ def main():
         print(f"折叠栏 {len(blocks)} 个，图片代码 {wiki.count('[[File:')} 处")
         if args.before:
             old = read(args.before)
+            if args.keep_recordings:
+                previous, current = recording_entries(old), recording_entries(wiki)
+                need(previous == current, "录制版的文字链接、显示题、分 P、时间点或顺序有变化")
+                print(f"录制版保留 {len(current)} 个文字入口及原顺序，署名另与旧稿对读")
             compare(old, wiki, blocks, breaks=args.breaks)
             if args.breaks:
                 review_breaks("旧稿", old)
