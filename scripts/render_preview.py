@@ -26,6 +26,9 @@ esc = html.escape
 def target(value):
     if value.startswith(("https://", "http://")):
         return esc(value)
+    local = re.fullmatch(r"#crew-story-([\w-]+)", value)
+    if local:
+        return "#block-" + local[1]
     return WIKI + quote(value.replace(" ", "_"), safe="/:#")
 
 
@@ -109,9 +112,12 @@ def lines(text, images):
 def ordinary_lines(text, images):
     for raw in text.splitlines():
         line = raw.strip()
-        if not line:
+        if not line or check.STORY_ANCHOR.fullmatch(line):
             continue
-        if line.startswith("<center>[[File:"):
+        note = check.READING_NOTE.fullmatch(line)
+        if note:
+            yield '<p class="reading-order">' + inline(note[1]) + '</p>'
+        elif line.startswith("<center>[[File:"):
             yield pictures(line, images)
         elif line == "------":
             yield "<hr>"
@@ -131,9 +137,9 @@ def build(wiki, name, images=None, notes=None):
     bodies = [wiki[t.end():stop].removesuffix("\n")
               for t, stop in zip(tabs, [n.start() for n in tabs[1:]] + [end])]
     intro = wiki.partition("<tabber>")[0]
-    personal = re.search(r"个人线时间轴（按版本与解锁顺序）<br>\s*\n([^\n]+)", intro)
-    # Only the headings listed by the author belong to the personal timeline.
-    route_titles = {check.plain(part) for part in personal[1].split("→")} if personal else set()
+    personal = check.PERSONAL_AXIS.search(intro)
+    check.need(personal or "个人线时间轴" not in intro, "请核对个人线时间轴标题和小标题格式")
+    route_titles = [check.plain(part) for part in personal[2].split("→")] if personal else []
     if personal:
         intro = intro.replace(personal[0], "")
     intro = intro.replace("==经历==", "")
@@ -161,7 +167,8 @@ def build(wiki, name, images=None, notes=None):
         section = bodies[0][heading.end():stop]
         label = re.sub("<[^>]*>|'{2,3}", "", heading[1]).strip().removesuffix("：")
         label = esc(label)
-        if check.plain(label) in route_titles:
+        if n <= len(route_titles):
+            check.need(check.plain(label) == route_titles[n-1], f"时间轴第 {n} 项与个人线小标题不一致")
             route.append(f'<a href="#sec-{n}">{label}</a>')
         menu.append(f"<h3>{label}</h3>")
         main.append(f'<div class="secname" id="sec-{n}"><h2>{label}</h2>{button("复制本节")}</div>')
@@ -198,8 +205,9 @@ def build(wiki, name, images=None, notes=None):
                             f'{note}<details class="audit"><summary>对照本栏源码</summary><pre>{raw}</pre>'
                             '</details>\n</div></details>')
             main.append(lines(chunk[pos:], images))
+    check.need(len(route) == len(route_titles), "时间轴比文字简版的个人线小标题多")
     if route:
-        main.insert(0, '<div class="route">' + '<i>→</i>'.join(route) + '</div>')
+        main.insert(0, f'<strong>{esc(personal[1])}</strong><div class="route">' + '<i>→</i>'.join(route) + '</div>')
     for i, (tab, body) in enumerate(zip(tabs, bodies)):
         label = tab[1]
         tag = ("prose" if i == 0 else "movie" if label.startswith("录制版")

@@ -16,6 +16,12 @@ BLOCK = re.compile(r"(?ms)^[^\S\r\n]*\{\{HuijiCollapsed[^\S\r\n]*\n.*?^[^\S\r\n]
 FIELD = re.compile(r"(?m)^[^\S\r\n]*\|(title|ID|style|text|text-style|title-style|body-style)[^\S\r\n]*=")
 TAB = re.compile(r"(?m)^\|-\|(.+?)=[^\S\r\n]*\n")
 SECTION = re.compile(r"(?m)^===(?!=)(.+?)===[ \t]*$")
+PERSONAL_AXIS = re.compile(
+    r"(?m)^(个人线时间轴（按(?:版本与解锁|剧情发展)顺序）)<br>[ \t]*\n(.+?)<br>[ \t]*$")
+STORY_ANCHOR = re.compile(r'<span id="crew-story-([\w-]+)"></span>')
+STORY_LINK = re.compile(r"\[\[#crew-story-([\w-]+)\|([^\]\n]+)\]\]")
+READING_NOTE = re.compile(r"<small>((?!本节由 AI)[^\n]*?\[\[(?:#crew-story-|船员手册/)[^\n]*?)</small><br>")
+MAIN_STORY = "主线参与剧情"
 NOVELS = "官方番外小说"
 GAMES = ("碧蓝幻想VSR", "碧蓝幻想Relink")
 TAG = re.compile(r'<a class="tag" href="([^"]+)"[^>]*>([^<]*)</a>')
@@ -494,6 +500,78 @@ def section_titles(text):
     return [(plain(m[1]).removesuffix("："), m.start(), m.end()) for m in SECTION.finditer(masked)]
 
 
+def check_known_order(blocks, order):
+    """Verify a previously established sequence. Unrelated sections can intervene."""
+    keys = [k.strip() for k in order.split(",")]
+    need(len(keys) >= 2 and all(keys) and len(set(keys)) == len(keys),
+         "--story-order 至少填写两个不同的折叠 ID，用半角逗号分隔")
+    selected = set(keys)
+    missing = [k for k in keys if k not in blocks]
+    need(not missing, "待核对的剧情缺少 ID " + "、".join(missing))
+    actual = [k for k in blocks if k in selected]
+
+    def titles(seq):
+        return " → ".join(f"《{plain(blocks[k]['title'])}》({k})" for k in seq)
+
+    need(keys == actual, f"剧情先后与已核顺序不同。预期 {titles(keys)}，实际 {titles(actual)}")
+    print("已核对剧情先后  " + titles(keys))
+
+
+def review_story_order(wiki, blocks, page=None, *, report=False):
+    """Read in display order, never by ID. Only the author can establish chronology."""
+    if not report and "crew-story-" not in wiki:
+        return
+    tabs = TAB.split(wiki.partition("</tabber>")[0])
+    text = tabs[2] if len(tabs) >= 3 and tabs[1] == "文字简版" else tabs[0]
+    anchors, notes = set(), []
+    section, previous, pos = "", None, 0
+    if report:
+        print("按文字简版逐栏对读。跨节或换组不代表时间连续，请回查剧本中的前情、回忆和分支。")
+    for fold in BLOCK.finditer(text):
+        key = dict(raw_fields(fold))["ID"].strip()
+        gap = text[pos:fold.start()]
+        pos = fold.end()
+        headings = section_titles(gap)
+        if headings:
+            section = headings[-1][0]
+        for anchor in STORY_ANCHOR.finditer(gap):
+            dest = anchor[1]
+            need(dest not in anchors, f"重复的阅读顺序锚点 crew-story-{dest}")
+            need(dest == key and not re.search(r"(?m)^(?:===|------)", gap[anchor.end():]),
+                 f"crew-story-{dest} 应放在对应图组或折叠栏前，当前指向 ID {key}")
+            anchors.add(dest)
+        cues = READING_NOTE.findall(gap)
+        for cue in cues:
+            notes.append((key, plain(cue), [(k, plain(t)) for k, t in STORY_LINK.findall(cue)]))
+        if report:
+            title = f"{section} / {plain(blocks[key]['title'])} (ID {key})"
+            body = plain(blocks[key]["text"])
+            if previous:
+                old, end = previous
+                boundary = "跨节" if headings else "换组" if "------" in gap else "同组"
+                print(f"\n【{boundary}】{old} → {title}\n  前栏末尾  {end}")
+            for cue in cues:
+                print("  阅读提示  " + plain(cue))
+            print(("  后栏开头  " if previous else f"首栏  {title}\n  开头  ") + body[:110])
+            previous = title, body[-110:]
+    need(len(anchors) == wiki.count('id="crew-story-'), "有锚点未放在文字简版对应栏前，或格式错误")
+    links = STORY_LINK.findall(text)
+    need(len(links) == text.count("[[#crew-story-"), "阅读提示应写成 [[#crew-story-ID|《章名》]]")
+    for dest, label in links:
+        need(dest in anchors, f"阅读提示缺少目标锚点 crew-story-{dest}")
+        title = plain(blocks[dest]["title"])
+        need(plain(label) in (title, f"《{title}》"), f"crew-story-{dest} 应链接到《{title}》，请核对章名")
+    if links and report:
+        print(f"阅读顺序  {len(notes)} 条提示，{len(links)} 处同页链接，{len(anchors)} 个锚点")
+    if page is not None and notes:
+        shown = []
+        for cue in re.finditer(r'<p class="reading-order">(.*?)</p>', page, re.S):
+            nxt = re.search(r'<details class="story" id="block-([^"]+)"', page[cue.end():])
+            targets = re.findall(r'<a href="#block-([^"]+)"[^>]*>(.*?)</a>', cue[1], re.S)
+            shown.append((nxt and nxt[1], plain(cue[1]), [(k, plain(t)) for k, t in targets]))
+        need(shown == notes, "预览阅读提示的位置、文字或跳转目标与源码不一致")
+
+
 def check_novels(text):
     """Check the prose tab for either handbook layout, without inferring cast from file IDs."""
     sections = section_titles(text)
@@ -531,6 +609,7 @@ def check_novels(text):
 
 def check_layout(wiki, blocks, *, review_labels=True, owner="", coverage=None):
     """Check current title and recording conventions without rewriting archived drafts."""
+    review_story_order(wiki, blocks)
     for key, block in blocks.items():
         css = props(block.get("title-style", "").lower())
         need(re.fullmatch(r"#[0-9a-f]{6}", css.get("background-color", ""))
@@ -566,21 +645,22 @@ def check_non_evoker(wiki, blocks, page=None, *, extra_sections=()):
     need(len(set(extras)) == len(extras), "--extra-section 不要重复指定同一章节")
     # Accept older commands that explicitly listed the novel section last.
     need(NOVELS not in extras[:-1], "官方番外小说应在所有手游附加章节之后")
-    extras = tuple(t for t in extras if t != NOVELS)
+    extras = tuple(t for t in extras if t not in (MAIN_STORY, NOVELS))
     need("自由任务" not in headings or "自由任务" in extras,
          "默认不收录自由任务。仅当用户明确指定该页收录时，加 --extra-section 自由任务")
-    special = standard + extras + (NOVELS,) + GAMES
+    special = (MAIN_STORY,) + standard + extras + (NOVELS,) + GAMES
     personal = [t for t in headings if t not in special]
     tail = [s for s in special if s in headings]
     need(headings and headings == personal + tail,
          "个人线后按顺序各列一次已收录的章节（" + "、".join(special) + "）")
     need("个人剧情" not in personal, "请将个人剧情按故事小标题分节")
     if personal:
-        axis = re.search(r"(?m)^个人线时间轴（按版本与解锁顺序）<br>[ \t]*\n(.+?)<br>[ \t]*$", intro)
-        need(axis, "请按碧卡拉 v6 写个人线时间轴（按版本与解锁顺序）及下一行小标题")
-        entries = [re.fullmatch(r"\{\{cb\|([^{}]+)\}\}", t.strip()) for t in axis[1].split("→")]
+        axis = PERSONAL_AXIS.search(intro)
+        need(axis and intro.count("个人线时间轴") == 1,
+             "个人线时间轴应只有一条，注明「按剧情发展顺序」或「按版本与解锁顺序」，下一行列小标题")
+        entries = [re.fullmatch(r"\{\{cb\|([^{}]+)\}\}", t.strip()) for t in axis[2].split("→")]
         need(all(entries), "时间轴只用 {{cb|小标题}} 和 → 连接，去掉额外的版本或编号")
-        need([plain(t[1]) for t in entries] == personal, "时间轴应与个人线小标题同名同序，排除羁绊、其他参与剧情、附加章节、官方番外小说和衍生游戏")
+        need([plain(t[1]) for t in entries] == personal, "时间轴应与个人线小标题同名同序，排除主线参与、羁绊、其他参与剧情、附加章节、官方番外小说和衍生游戏")
     else:
         need("个人线时间轴" not in intro, "无个人剧情时不列个人线时间轴")
 
@@ -606,13 +686,13 @@ def check_non_evoker(wiki, blocks, page=None, *, extra_sections=()):
             for item in re.findall(r"\[https?://\S+\s+([^\]\n]+)\]", body):
                 need(not re.match(r"^(?:Episode|EP\.?)\d+[：:]", plain(item), re.I),
                      f"录制显示题请直接写章名，保留分 P、时间点和署名  {item}")
-    print(f"非十贤者版式  个人线 {len(personal)} 节，羁绊剧情 {headings.count(standard[0])} 节，"
+    print(f"非十贤者版式  个人线 {len(personal)} 节，主线参与剧情 {headings.count(MAIN_STORY)} 节，羁绊剧情 {headings.count(standard[0])} 节，"
           f"其他参与剧情 {headings.count(standard[1])} 节，附加章节 {len(extras)} 节，"
           f"官方番外小说 {headings.count(NOVELS)} 节，衍生游戏 {sum(s in headings for s in GAMES)} 节")
     if page is None:
         return
 
-    visible = re.findall(r'<div class="secname">\s*<h2>(.*?)</h2>', page, re.S)
+    visible = re.findall(r'<div class="secname"[^>]*>\s*<h2>(.*?)</h2>', page, re.S)
     if visible:
         need([plain(n).removesuffix("：") for n in visible] == headings, "预览小标题与源码不一致")
     route = re.search(r'<div class="route">(.*?)</div>', page, re.S)
@@ -665,16 +745,28 @@ def check_separators(wiki, *, require_groups=True):
 
 def review_pictures(label, text, panel, flagged):
     groups = re.findall(r'<center>\s*(\[\[File:.*?)</center>', text, re.S)
-    rows = re.findall(r'<div class="pics">(.*?)</div>', panel, re.S)
+    rows = re.findall(r'<div class="pics"[^>]*>(.*?)</div>', panel, re.S)
     need(len(groups) == len(rows), f"{label} 居中图组数与预览不符")
     count = 0
     for index, (group, row) in enumerate(zip(groups, rows), 1):
         files = re.findall(r'\[\[File:([^|\]]+)(.*?)\]\]', group, re.S)
-        images = re.findall(r'<a href="([^"]+)"[^>]*>\s*<img [^>]*?src="([^"]+)"', row)
+        images = re.findall(r'<a href="([^"]+)"[^>]*>\s*<img ([^>]*)>', row)
         need(len(files) == len(images), f"{label} 第 {index} 组图片数与预览不符")
         variants = {}
-        for (filename, opts), (href, src) in zip(files, images):
+        for (filename, opts), (href, attrs) in zip(files, images):
+            # Embedded portrait pairs keep the original filename separately from the thumbnail.
+            sources = re.findall(r'(?:^|\s)(?:data-)?src="([^"]+)"', attrs)
+            need(sources, f"{label} 第 {index} 组图片缺少来源")
+            src = next((s for s in sources if not s.startswith("data:")), "")
             basename = unquote(src.split("?")[0].rsplit("/", 1)[-1])
+            if "/thumb/" in src:
+                basename = re.sub(r"^\d+px-", "", basename)
+            stored = re.search(r'\bdata-file="([^"]+)"', attrs)
+            if stored:
+                need(stored[1][:1].upper()+stored[1][1:] == filename[:1].upper()+filename[1:],
+                     f"{label} 第 {index} 组 data-file 与源码不符，预期 {filename}")
+                if not src:
+                    basename = stored[1]
             need(filename[:1].upper()+filename[1:] == basename[:1].upper()+basename[1:],
                  f"{label} 第 {index} 组图片不符，源码 {filename}，预览 {basename}")
             link = re.search(r'\|link=(https?://[^|]+)', opts)
@@ -714,7 +806,7 @@ def review_portrait_labels(text, panel, label="文字简版"):
     captions = re.findall(
         r"(?im)^[ \t]*<center>\s*([^<\n]+?)\s*</center>\s*<center>\s*\[\[(?:File|文件|图像):m[ _]", source)
     headings = re.findall(
-        r'(?i)<(h[34]|div|p)\b[^>]*>([^<\n]+)</\1>\s*<div class="pics">\s*'
+        r'(?i)<(h[34]|div|p)\b[^>]*>([^<\n]+)</\1>\s*<div class="pics"[^>]*>\s*'
         r'(?:<a\b[^>]*>\s*)?<img\b[^>]*?\bsrc="(?:[^"]*/)?m[ _]', panel)
     for field, names in (("源码", captions), ("预览", [s for _, s in headings])):
         labels = [html.unescape(s.strip().strip("'").strip()) for s in names]
@@ -750,6 +842,7 @@ def review_media(wiki, blocks, page):
 def preview(wiki, blocks, page, root, review=False, ai_zip=None, solomon_ids=None):
     source = re.search(r'<script[^>]* id="wikitext"[^>]*>(.*?)</script>', page, re.S)
     need(source and json.loads(source[1]) == wiki, "预览内嵌的 Wiki 源码与文本稿不一致")
+    review_story_order(wiki, blocks, page)
     ranges = re.findall(r'data-copy="(\d+):(\d+)"', page)
     parts = list(copy_parts(wiki))
     need(len(ranges) == len(parts), f"复制范围数量不符，应为 {len(parts)}，实际 {len(ranges)}")
@@ -825,8 +918,11 @@ def main():
     ap.add_argument("--bili-coverage", metavar="M/N", help="已核实有 B 站中文翻译视频的个人剧情话数/总话数，按至少 80%% 检查推荐")
     ap.add_argument("--layout", action="store_true", help="检查纯色标题、录制版标注和有图页签的章节分隔，提示头像上方的文字、独立道具图、宣传横幅和活动 Logo 宽度问题")
     ap.add_argument("--non-evoker", action="store_true", help="按碧卡拉 v6 检查非十贤者完整稿的时间轴、分节和无编号标题，包含 --layout")
+    ap.add_argument("--timeline", action="store_true", help="按正文顺序对读前栏末尾、后栏开头和阅读提示，剧情先后须查剧本")
+    ap.add_argument("--story-order", action="append", default=[], metavar="ID,ID,...",
+                    help="按已查证的阅读顺序核对指定折叠 ID，允许中间有其他栏，可重复指定")
     ap.add_argument("--extra-section", action="append", default=[], metavar="标题",
-                    help="与 --non-evoker 合用，按顺序指定额外的手游三级标题，每节一次。官方番外小说、碧蓝幻想VSR 和 碧蓝幻想Relink 自动识别")
+                    help="与 --non-evoker 合用，按顺序指定额外的手游三级标题，每节一次。主线参与剧情、官方番外小说、碧蓝幻想VSR 和 碧蓝幻想Relink 自动识别")
     ap.add_argument("--separators", action="store_true", help="检查各页签相邻的头像或活动图组之间是否独占一行写 ------")
     ap.add_argument("--progression", action="append", default=[], metavar="ID,ID,...",
                     help="按页面顺序检查同组标题逐栏由浅到深，可重复指定多组")
@@ -844,11 +940,15 @@ def main():
         if args.party or args.review:
             count = check_party_names(wiki)
             print(f"主角团姓名或直接署名 {count} 处，其余台词需对照预览或原文核对")
-            if args.party and not any((args.before, args.preview, args.layout, args.non_evoker,
+            if args.party and not any((args.before, args.preview, args.layout, args.non_evoker, args.timeline, args.story_order,
                                       args.separators, args.progression, args.breaks, args.solomon, args.bili_coverage)):
                 return 0
         blocks = parse(wiki)
         page = read(args.preview) if args.preview else None
+        if args.timeline:
+            review_story_order(wiki, blocks, report=True)
+        for order in args.story_order:
+            check_known_order(blocks, order)
         owner = args.wiki.stem.partition("_经历_")[0]
         if args.layout or args.non_evoker or args.review:
             check_version_prefixes(wiki, blocks, page)

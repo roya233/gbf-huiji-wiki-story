@@ -111,7 +111,7 @@ python -X utf8 "$skill/scripts/scene_index.py" 安苏莉亚 安苏利雅 安苏�
 
 ### 普通角色
 
-> 请读取 gbf-huiji-wiki-story 目录中的 SKILL.md，按其中的规则工作。我的剧情目录是 BLHXFY/data/scenario。请整理安苏莉亚的船员手册经历，先找旧稿，按版本和解锁顺序安排时间轴。核对初遇、王都祭典和浴衣篇的情节顺序，分清温泉街上回忆的牵手与当下的牵手。查清录制分 P、译者和章名，未确认的项目放到核对说明。输出 UTF-8 Wiki TXT、带复制按钮的 HTML 及核对说明，使用 --non-evoker 和 --review 验收。仅保存在本地。
+> 请读取 gbf-huiji-wiki-story 目录中的 SKILL.md，按其中的规则工作。我的剧情目录是 BLHXFY/data/scenario。请整理安苏莉亚的船员手册经历，先找旧稿，先查各版本开头和结尾的人物状态，再按剧情依据安排时间轴，对跨篇前情添加必要的导读。核对初遇、王都祭典和浴衣篇的情节顺序，分清温泉街上回忆的牵手与当下的牵手。查清录制分 P、译者和章名，未确认的项目放到核对说明。输出 UTF-8 Wiki TXT、带复制按钮的 HTML 及核对说明，使用 --non-evoker 和 --review 验收。仅保存在本地。
 
 ### 十贤者
 
@@ -119,13 +119,13 @@ python -X utf8 "$skill/scripts/scene_index.py" 安苏莉亚 安苏利雅 安苏�
 
 ## 6. 生成并验收自己的预览
 
-个人线时间轴只列手游个人线。另查场刊、纪念册和官网短篇，按[官方番外小说](../references/huiji-layout.md#官方番外小说)的规则选用主角或次主角头像。手游剧情之后依次放「官方番外小说」「碧蓝幻想VSR」「碧蓝幻想Relink」，只列实际收录的部分。检查器自动识别这三节。用户另行指定的手游附加章节放在番外之前，按顺序逐个传入 `--extra-section "标题"`。
+个人线时间轴只列手游个人线。按[剧情先后与跨篇导读](../references/huiji-layout.md#剧情先后与跨篇导读)选择「按剧情发展顺序」或「按版本与解锁顺序」。用 `--timeline` 对读各栏衔接，先后关系回到原剧本确认。主角团的「主线参与剧情」紧接个人线，由检查器自动识别。另查场刊、纪念册和官网短篇，按[官方番外小说](../references/huiji-layout.md#官方番外小说)的规则选用主角或次主角头像。手游剧情之后依次放「官方番外小说」「碧蓝幻想VSR」「碧蓝幻想Relink」，只列实际收录的部分。检查器自动识别这三节。用户另行指定的手游附加章节放在番外之前，按顺序逐个传入 `--extra-section "标题"`。
 
 沿用第 2、3 步的变量。以下输出写入 `outputs`，不改示例源码。第二次运行时如需覆盖自己生成的 HTML，在生成命令末尾加 `--force`。
 
 ```powershell
 python -X utf8 "$skill/scripts/render_preview.py" "$examples/安苏莉亚_示例.txt" --notes "$examples/安苏莉亚_示例.json" -o "outputs/安苏莉亚.html"
-python -X utf8 "$skill/scripts/check_wiki.py" "$examples/安苏莉亚_示例.txt" --non-evoker --breaks --preview "outputs/安苏莉亚.html" --review
+python -X utf8 "$skill/scripts/check_wiki.py" "$examples/安苏莉亚_示例.txt" --non-evoker --timeline --breaks --preview "outputs/安苏莉亚.html" --review
 
 python -X utf8 "$skill/scripts/render_preview.py" "$examples/哈泽丽拉_示例.txt" --notes "$examples/哈泽丽拉_示例.json" -o "outputs/哈泽丽拉.html"
 python -X utf8 "$skill/scripts/check_wiki.py" "$examples/哈泽丽拉_示例.txt" --layout --breaks --preview "outputs/哈泽丽拉.html" --review
