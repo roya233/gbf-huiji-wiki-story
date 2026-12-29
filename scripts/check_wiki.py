@@ -12,6 +12,8 @@ from statistics import median
 from urllib.parse import unquote, urlsplit, parse_qs
 from zipfile import BadZipFile, ZipFile
 
+import handbook_checks as hb
+
 BLOCK = re.compile(r"(?ms)^[^\S\r\n]*\{\{HuijiCollapsed[^\S\r\n]*\n.*?^[^\S\r\n]*\}\}[^\S\r\n]*$")
 FIELD = re.compile(r"(?m)^[^\S\r\n]*\|(title|ID|style|text|text-style|title-style|body-style)[^\S\r\n]*=")
 TAB = re.compile(r"(?m)^\|-\|(.+?)=[^\S\r\n]*\n")
@@ -470,7 +472,7 @@ def check_recording_labels(outside, owner, coverage=None):
     lobelia = owner in {"罗贝利亚", "洛贝利亚"}
     if promoted and lobelia:
         need("{{news|推荐观看录制版，如果你就好这口的话}}" in intro,
-             "罗贝利亚在页签前用 news 提示「推荐观看录制版，如果你就好这口的话」")
+             "洛贝利亚在页签前用 news 提示「推荐观看录制版，如果你就好这口的话」")
     expected = "录制版【推荐】" if promoted and not lobelia else "录制版"
     for label in tabs:
         need(label == expected, f"录制页签请用 |-|{expected}=")
@@ -792,8 +794,21 @@ def require_groups(wiki, starts=()):
     need(not problems, "\n".join(problems))
 
 
-def check_layout(wiki, blocks, *, review_labels=True, owner="", coverage=None):
+def check_handbook(wiki, blocks, cast=None, game_pairs=()):
+    tabs = TAB.split(wiki.partition("</tabber>")[0])[1:]
+    if tabs:
+        main = next((text for name, text in zip(tabs[::2], tabs[1::2]) if name.startswith("文字简版")), None)
+        need(main is not None, "没有可核对姓名的文字简版")
+        ids = [dict(raw_fields(m))["ID"].strip() for m in BLOCK.finditer(main)]
+        blocks = {key: blocks[key] for key in ids}
+    problems = hb.name_errors(blocks, cast)
+    problems.extend(hb.game_errors(sys.modules[__name__], wiki, game_pairs))
+    need(not problems, "\n".join(problems))
+
+
+def check_layout(wiki, blocks, *, review_labels=True, owner="", coverage=None, cast=None, game_pairs=()):
     """Check current title and recording conventions without rewriting archived drafts."""
+    check_handbook(wiki, blocks, cast, game_pairs)
     review_story_order(wiki, blocks)
     require_groups(wiki)
     for key, block in blocks.items():
@@ -816,10 +831,11 @@ def check_layout(wiki, blocks, *, review_labels=True, owner="", coverage=None):
     print(f"已核对 {len(blocks)} 栏纯色标题及录制版标注")
 
 
-def check_non_evoker(wiki, blocks, page=None, *, extra_sections=()):
+def check_non_evoker(wiki, blocks, page=None, *, extra_sections=(), cast=None, game_pairs=()):
     """Read the full article in Vikala v6 order. The caller selects the protagonist's format."""
     tabs = TAB.split(wiki.partition("</tabber>")[0])
     need(len(tabs) >= 3 and tabs[1] == "文字简版", "--non-evoker 适用于以文字简版开头的完整稿")
+    check_handbook(wiki, blocks, cast, game_pairs)
     intro, text = tabs[0].partition("<tabber>")[0], tabs[2]
     headings = [t for t, _, _ in section_titles(text)]
     standard = ("羁绊剧情", "其他参与剧情")
@@ -929,17 +945,24 @@ def check_separators(wiki, *, require_groups=True):
     need(groups or not require_groups, "未找到以 <center>[[File: 开始的章节图组，请人工核对页面格式")
 
 
-def review_pictures(label, text, panel, flagged):
+def review_pictures(label, text, panel, flagged, styles=""):
     groups = re.findall(r'<center>\s*(\[\[File:.*?)</center>', text, re.S)
-    rows = re.findall(r'<div class="pics"[^>]*>(.*?)</div>', panel, re.S)
+    rows = re.findall(r'<div class="pics"([^>]*)>(.*?)</div>', panel, re.S)
     need(len(groups) == len(rows), f"{label} 居中图组数与预览不符")
     count = 0
-    for index, (group, row) in enumerate(zip(groups, rows), 1):
+    for index, (group, (group_attrs, row)) in enumerate(zip(groups, rows), 1):
         files = re.findall(r'\[\[File:([^|\]]+)(.*?)\]\]', group, re.S)
-        images = re.findall(r'<a href="([^"]+)"[^>]*>\s*<img ([^>]*)>', row)
+        images = re.findall(r'<a href="([^"]+)"([^>]*)>\s*<img ([^>]*)>', row)
         need(len(files) == len(images), f"{label} 第 {index} 组图片数与预览不符")
         variants = {}
-        for (filename, opts), (href, attrs) in zip(files, images):
+        for (filename, opts), (href, anchor, attrs) in zip(files, images):
+            if filename.lower() in {"gbvsrlogo.png", "relinklogo.png"}:
+                def attr(source, key):
+                    m = re.search(r'\b' + key + r'="([^"]*)"', source)
+                    return m[1] if m else ""
+                need(hb.preview_frame(styles, attr(anchor, "style"), attr(attrs, "style"),
+                                      group_attrs, attr(attrs, "width")),
+                     f"{label} 第 {index} 组 {filename} 的预览缺少 140 × 74 px 金框")
             # Embedded portrait pairs keep the original filename separately from the thumbnail.
             sources = re.findall(r'(?:^|\s)(?:data-)?src="([^"]+)"', attrs)
             need(sources, f"{label} 第 {index} 组图片缺少来源")
@@ -1019,17 +1042,18 @@ def review_media(wiki, blocks, page):
         tab = "movie" if label.startswith("录制版") else "prose"
         need(tab in views, f"找不到 {label} 对应的预览面板")
         review_portrait_labels(text, views[tab], label)
-        count += review_pictures(label, text, views[tab], flagged)
+        count += review_pictures(label, text, views[tab], flagged, page.partition("</head>")[0])
         if tab == "movie":
             review_recordings(episodes, text, views[tab])
     print(f"已核对简版及录制版中 {count} 张成组图片的文件名和已填写的外链")
 
 
-def preview(wiki, blocks, page, root, review=False, ai_zip=None, solomon_ids=None):
+def preview(wiki, blocks, page, root, review=False, ai_zip=None, solomon_ids=None, *, cast=None, game_pairs=()):
     source = re.search(r'<script[^>]* id="wikitext"[^>]*>(.*?)</script>', page, re.S)
     need(source and json.loads(source[1]) == wiki, "预览内嵌的 Wiki 源码与文本稿不一致")
     review_story_order(wiki, blocks, page)
     if review:
+        check_handbook(wiki, blocks, cast, game_pairs)
         require_groups(wiki)
     ranges = re.findall(r'data-copy="(\d+):(\d+)"', page)
     parts = list(copy_parts(wiki))
@@ -1119,6 +1143,9 @@ def main():
     ap.add_argument("--separators", action="store_true", help="检查各页签相邻的头像或活动图组之间是否独占一行写 ------")
     ap.add_argument("--progression", action="append", default=[], metavar="ID,ID,...",
                     help="按页面顺序检查同组标题逐栏由浅到深，可重复指定多组")
+    ap.add_argument("--cast", type=Path, help="本篇人物清单 JSON。核对首提位置、简称、旧译、颜色和遗漏")
+    ap.add_argument("--game-pair", action="append", default=[], metavar="作品=主线ID,个人线ID",
+                    help="只为已核实的双线指定两个折叠，例如 Relink=31,32。每部作品限一次")
     args = ap.parse_args()
     if args.keep_recordings and not args.before:
         ap.error("--keep-recordings 需要 --before")
@@ -1151,11 +1178,22 @@ def main():
         if args.party or args.review:
             count = check_party_names(wiki)
             print(f"主角团姓名或直接署名 {count} 处，其余台词需对照预览或原文核对")
-            if args.party and not any((args.before, args.preview, args.layout, args.non_evoker, args.timeline, args.story_order, args.links, args.group_start,
+            if args.party and not any((args.cast, args.game_pair, args.before, args.preview, args.layout, args.non_evoker, args.timeline, args.story_order, args.links, args.group_start,
                                       args.separators, args.progression, args.breaks, args.solomon, args.bili_coverage)):
                 return 0
         blocks = parse(wiki)
         page = read(args.preview) if args.preview else None
+        cast = json.loads(read(args.cast)) if args.cast else None
+        if args.cast and not isinstance(cast, dict):
+            raise ValueError("人物清单必须是 JSON 对象")
+        rules = dict(cast=cast, game_pairs=args.game_pair)
+        if (args.cast or args.game_pair) and not (args.layout or args.non_evoker or args.review):
+            check_handbook(wiki, blocks, **rules)
+        if args.layout or args.non_evoker or args.review or args.cast or args.game_pair:
+            if cast is None:
+                print("未提供 --cast，姓名只查整篇未标与重复强调。漏人、别称和首次有效位置须另核")
+            else:
+                print("按独立人物清单核对首次有效提及、别称与标色")
         if args.timeline:
             review_story_order(wiki, blocks, report=True)
         for order in args.story_order:
@@ -1177,7 +1215,7 @@ def main():
             review_breaks("现稿", wiki)
         if args.layout or args.non_evoker:
             check_layout(wiki, blocks, review_labels=not args.review,
-                         owner=owner, coverage=args.bili_coverage)
+                         owner=owner, coverage=args.bili_coverage, **rules)
         elif args.bili_coverage is not None:
             check_recording_labels(BLOCK.sub("", wiki), owner, args.bili_coverage)
         if args.layout or args.non_evoker or args.separators:
@@ -1186,11 +1224,11 @@ def main():
             check_progression(blocks, group)
         solomon_ids = check_solomon(wiki, blocks) if args.solomon else None
         if args.non_evoker:
-            check_non_evoker(wiki, blocks, page, extra_sections=args.extra_section)
+            check_non_evoker(wiki, blocks, page, extra_sections=args.extra_section, **rules)
         if args.preview:
             with ZipFile(args.ai_zip) if args.ai_zip else nullcontext() as archive:
                 preview(wiki, blocks, page, args.csv_root.resolve() if args.csv_root else None,
-                        review=args.review, ai_zip=archive, solomon_ids=solomon_ids)
+                        review=args.review, ai_zip=archive, solomon_ids=solomon_ids, **rules)
     except (OSError, ValueError, csv.Error, BadZipFile) as exc:
         print(f"检查失败  {exc}", file=sys.stderr)
         return 1

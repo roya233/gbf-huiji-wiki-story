@@ -99,7 +99,7 @@ python -X utf8 "$skill/scripts/scene_index.py" 哈泽丽拉 ハーゼリーラ -
 
 这组外传按 `scene_arcarum_haaselia_ep1.csv` 至 `ep4.csv` 排序。若看到「无标题行」，先看梗概和正文，再对照录制目录。画笔折断对应 [P1《充满回忆的画笔》](https://www.bilibili.com/video/BV1toXcBmEUR/?p=1)，跑遍文具店修笔对应 [P2《不复返的回忆》](https://www.bilibili.com/video/BV1toXcBmEUR/?p=2)。这是录制分集题名，应在核对说明里保留来源。
 
-也可以扩大到整个剧情库，搜索普通角色的不同译名。以安苏莉亚为例，汉化库中火属性目录用「安苏利雅」，浴衣目录用「安苏莉娅」。
+也可以扩大到整个剧情库，搜索普通角色的不同译名。以安苏莉娅为例，汉化库中火属性目录用「安苏利雅」，浴衣目录用「安苏莉娅」。
 
 ```powershell
 python -X utf8 "$skill/scripts/scene_index.py" 安苏莉亚 安苏利雅 安苏莉娅 アンスリア Anthuria --root "$scenes" --mentions --skip-seasonal
@@ -111,7 +111,7 @@ python -X utf8 "$skill/scripts/scene_index.py" 安苏莉亚 安苏利雅 安苏�
 
 ### 普通角色
 
-> 请读取 gbf-huiji-wiki-story 目录中的 SKILL.md，按其中的规则工作。我的剧情目录是 BLHXFY/data/scenario。请整理安苏莉亚的船员手册经历，先找旧稿，先查各版本开头和结尾的人物状态，再按剧情依据安排时间轴，对跨篇前情添加必要的导读。核对初遇、王都祭典和浴衣篇的情节顺序，分清温泉街上回忆的牵手与当下的牵手。查清录制分 P、译者和章名，未确认的项目放到核对说明。输出 UTF-8 Wiki TXT、带复制按钮的 HTML 及核对说明，使用 --non-evoker 和 --review 验收。仅保存在本地。
+> 请读取 gbf-huiji-wiki-story 目录中的 SKILL.md，按其中的规则工作。我的剧情目录是 BLHXFY/data/scenario。请整理安苏莉娅的船员手册经历，先找旧稿，先查各版本开头和结尾的人物状态，再按剧情依据安排时间轴，对跨篇前情添加必要的导读。核对初遇、王都祭典和浴衣篇的情节顺序，分清温泉街上回忆的牵手与当下的牵手。查清录制分 P、译者和章名，未确认的项目放到核对说明。输出 UTF-8 Wiki TXT、带复制按钮的 HTML 及核对说明，使用 --non-evoker 和 --review 验收。仅保存在本地。
 
 ### 十贤者
 
@@ -119,16 +119,19 @@ python -X utf8 "$skill/scripts/scene_index.py" 安苏莉亚 安苏利雅 安苏�
 
 ## 6. 生成并验收自己的预览
 
+先核对[人物清单和衍生游戏规则](../references/names-and-games.md)。按原文列出姓名和别称，不能仅从已经上色的文字生成名单。安苏莉娅的旧文件路径保留“安苏莉亚”，请按示例传 `--name 安苏莉娅`。脚本不联网拉取返礼名单。
+
+
 个人线时间轴只列手游个人线。按[剧情先后与跨篇导读](../references/huiji-layout.md#剧情先后与跨篇导读)选择「按剧情发展顺序」或「按版本与解锁顺序」。用 `--timeline` 对读各栏衔接，先后关系回到原剧本确认。主角团的「主线参与剧情」紧接个人线，由检查器自动识别。另查场刊、纪念册和官网短篇，按[官方番外小说](../references/huiji-layout.md#官方番外小说)的规则选用主角或次主角头像。手游剧情之后依次放「官方番外小说」「碧蓝幻想VSR」「碧蓝幻想Relink」，只列实际收录的部分。检查器自动识别这三节。用户另行指定的手游附加章节放在番外之前，按顺序逐个传入 `--extra-section "标题"`。
 
 沿用第 2、3 步的变量。以下输出写入 `outputs`，不改示例源码。第二次运行时如需覆盖自己生成的 HTML，在生成命令末尾加 `--force`。
 
 ```powershell
-python -X utf8 "$skill/scripts/render_preview.py" "$examples/安苏莉亚_示例.txt" --notes "$examples/安苏莉亚_示例.json" -o "outputs/安苏莉亚.html"
-python -X utf8 "$skill/scripts/check_wiki.py" "$examples/安苏莉亚_示例.txt" --non-evoker --timeline --breaks --preview "outputs/安苏莉亚.html" --review
+python -X utf8 "$skill/scripts/render_preview.py" "$examples/安苏莉亚_示例.txt" --name 安苏莉娅 --cast "$examples/安苏莉娅_人物.json" --notes "$examples/安苏莉亚_示例.json" -o "outputs/安苏莉娅.html"
+python -X utf8 "$skill/scripts/check_wiki.py" "$examples/安苏莉亚_示例.txt" --cast "$examples/安苏莉娅_人物.json" --non-evoker --timeline --breaks --preview "outputs/安苏莉娅.html" --review
 
-python -X utf8 "$skill/scripts/render_preview.py" "$examples/哈泽丽拉_示例.txt" --notes "$examples/哈泽丽拉_示例.json" -o "outputs/哈泽丽拉.html"
-python -X utf8 "$skill/scripts/check_wiki.py" "$examples/哈泽丽拉_示例.txt" --layout --breaks --preview "outputs/哈泽丽拉.html" --review
+python -X utf8 "$skill/scripts/render_preview.py" "$examples/哈泽丽拉_示例.txt" --name 哈泽丽拉 --cast "$examples/哈泽丽拉_人物.json" --notes "$examples/哈泽丽拉_示例.json" -o "outputs/哈泽丽拉.html"
+python -X utf8 "$skill/scripts/check_wiki.py" "$examples/哈泽丽拉_示例.txt" --cast "$examples/哈泽丽拉_人物.json" --layout --breaks --preview "outputs/哈泽丽拉.html" --review
 ```
 
 两份示例均按剧情分组展示录制配图。补图时保留原有分 P 与署名。先用 `--links` 列出站内入口，再逐个核对真实落点。若安装了配套上传工具，按[资料链接核对](../references/huiji-layout.md#资料链接核对)区分本地检查、发布前检查和站内回读。
@@ -137,7 +140,7 @@ python -X utf8 "$skill/scripts/check_wiki.py" "$examples/哈泽丽拉_示例.txt
 
 | 可选参数 | 用法 |
 | --- | --- |
-| `--name 安苏莉亚` | 设定页面人物名。默认使用文件名第一个下划线前的文字。 |
+| `--name 安苏莉娅` | 设定页面人物名。默认使用文件名第一个下划线前的文字。 |
 | `--notes notes.json` | 添加只在核对区显示的文字，例如 `{"1":"对照第一话录制 P1"}`。键为折叠 ID。编号调整后要同步修改 JSON。 |
 | `--images images` | 从指定文件夹读取与源码同名的 JPG、PNG 或 WebP。文件名首字母按灰机规则大写。图片会写进 HTML，分享前请确认可分享范围。 |
 | `-o preview.html` | 指定输出位置。默认输出在 TXT 旁边。 |
@@ -146,6 +149,6 @@ python -X utf8 "$skill/scripts/check_wiki.py" "$examples/哈泽丽拉_示例.txt
 
 ## 示例来源
 
-- **安苏莉亚**　节选自普通角色稿 v10，依据 BLHXFY 的火属性与浴衣剧情改写。初遇可对照 0冰熊兽0 的[加入篇录制（机翻）](https://www.bilibili.com/video/BV1ft411B716/?p=1)，祭典见[《情为孰舞》英文剧本](https://gbf.wiki/Scenario:Anthuria_-_I_Dance_Only_for_You)。浴衣篇由エミル翻译、0冰熊兽0 录制，分为 [P1《舞主的辛苦》](https://www.bilibili.com/video/BV1Di4y1M7dn/?p=1)和 [P2《舞主的真心》](https://www.bilibili.com/video/BV1Di4y1M7dn/?p=2)。
+- **安苏莉娅**　节选自普通角色稿 v10，依据 BLHXFY 的火属性与浴衣剧情改写。初遇可对照 0冰熊兽0 的[加入篇录制（机翻）](https://www.bilibili.com/video/BV1ft411B716/?p=1)，祭典见[《情为孰舞》英文剧本](https://gbf.wiki/Scenario:Anthuria_-_I_Dance_Only_for_You)。浴衣篇由エミル翻译、0冰熊兽0 录制，分为 [P1《舞主的辛苦》](https://www.bilibili.com/video/BV1Di4y1M7dn/?p=1)和 [P2《舞主的真心》](https://www.bilibili.com/video/BV1Di4y1M7dn/?p=2)。
 - **哈泽丽拉**　节选自十贤者稿 v11，按示例篇幅改写。初始两话可查[灰机译稿](https://gbf.huijiwiki.com/wiki/Fate/哈泽丽拉)及 [chenbcbt 的原帖](https://bbs.nga.cn/read.php?tid=17009495)，录制投稿人为小羽哒哒。转世外传前两话的 BLHXFY 文件署名为朔夜Rei，所列 B 站录制账号已注销。
 - 示例仅展示版式与工具用法，未收录的章节和分支仍需查原剧本。截图中角色图来自灰机 Wiki 相应文件，文件名与图链可在两份示例源码中查看。

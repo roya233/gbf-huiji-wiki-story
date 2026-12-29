@@ -6,13 +6,19 @@
 
 [兼容性与安装](#兼容性与安装)　·　[通用提示词](#通用提示词)　·　[从 TXT 生成阅读页](#从-txt-生成阅读页)
 
+## 新稿检查
+
+按[2026 年情人节返礼汇总](https://gbf.huijiwiki.com/wiki/2026年情人节返礼汇总)核对角色身份和译名。每篇手册，同一角色首次有效提及时标色一次。用独立的 `--cast` 人物清单查漏标、迟标和别名重复。GBVS 与 GBVSR 合为一栏，Relink 另用一栏，主线和个人线均重要时可分两栏。两作 Logo 使用 140 × 74 px 金框。详见[人物清单、例外与金框示例](references/names-and-games.md)。
+
+安苏莉娅的示例沿用早期文件路径以保留旧链接，正文和预览使用返礼汇总的译名。可对照[普通角色人物清单](examples/安苏莉娅_人物.json)和[十贤者人物清单](examples/哈泽丽拉_人物.json)。
+
 ## 先看效果
 
 下载 ZIP 并解压，双击 `examples` 下任一 HTML 就能试用目录、折叠、源码对照和复制。看示例无需安装 Python 或下载剧情库。示例只节选部分情节，含剧透。
 
-| 普通角色 · 安苏莉亚 | 十贤者 · 哈泽丽拉 |
+| 普通角色 · 安苏莉娅 | 十贤者 · 哈泽丽拉 |
 | --- | --- |
-| [![安苏莉亚桌面阅读页](docs/images/anthuria-desktop.png)](docs/images/anthuria-desktop.png) | [![哈泽丽拉窄屏阅读页](docs/images/haaselia-mobile.png)](docs/images/haaselia-mobile.png) |
+| [![安苏莉娅桌面阅读页](docs/images/anthuria-desktop.png)](docs/images/anthuria-desktop.png) | [![哈泽丽拉窄屏阅读页](docs/images/haaselia-mobile.png)](docs/images/haaselia-mobile.png) |
 | 个人线时间轴、双头像、同版本多话、分组复制 | Episode 合题、转世外传分栏、分 P 录制 |
 | [Wiki 源码](examples/安苏莉亚_示例.txt) · [核对说明](examples/安苏莉亚_示例.json) | [Wiki 源码](examples/哈泽丽拉_示例.txt) · [核对说明](examples/哈泽丽拉_示例.json) |
 
@@ -47,15 +53,15 @@ git clone https://github.com/roya233/gbf-huiji-wiki-story.git .claude/skills/gbf
 
 ## 通用提示词
 
-> 请使用 gbf-huiji-wiki-story 整理安苏莉亚的船员手册经历。先读取该技能目录中的 SKILL.md，按需查看 references 并从该目录的 scripts 运行工具。用安苏莉亚、安苏利雅、安苏莉娅、アンスリア和 Anthuria 查找剧本，核对王都祭典和月下独舞的先后及台词归属，区分角色剧情与活动。生成 UTF-8 灰机源码、可复制的 HTML 和逐栏核对说明。列出尚未核实的内容，只生成本地稿。
+> 请使用 gbf-huiji-wiki-story 整理安苏莉娅的船员手册经历。先读取该技能目录中的 SKILL.md，按需查看 references 并从该目录的 scripts 运行工具。用安苏莉亚、安苏利雅、安苏莉娅、アンスリア和 Anthuria 查找剧本，核对王都祭典和月下独舞的先后及台词归属，区分角色剧情与活动。生成 UTF-8 灰机源码、可复制的 HTML 和逐栏核对说明。列出尚未核实的内容，只生成本地稿。
 
 ## 从 TXT 生成阅读页
 
 在**本仓库根目录**运行以下命令，使用 Python 3.10 或更高版本。生成器读取 [HTML 模板](templates/review.html)，自动计算复制范围并校对源码与预览。修改 TXT 后重新运行即可。
 
 ```sh
-python -X utf8 scripts/render_preview.py "examples/安苏莉亚_示例.txt" --notes "examples/安苏莉亚_示例.json" -o "build/安苏莉亚.html" --force
-python -X utf8 scripts/check_wiki.py "examples/安苏莉亚_示例.txt" --non-evoker --breaks --preview "build/安苏莉亚.html" --review
+python -X utf8 scripts/render_preview.py "examples/安苏莉亚_示例.txt" --name 安苏莉娅 --cast "examples/安苏莉娅_人物.json" --notes "examples/安苏莉亚_示例.json" -o "build/安苏莉娅.html" --force
+python -X utf8 scripts/check_wiki.py "examples/安苏莉亚_示例.txt" --cast "examples/安苏莉娅_人物.json" --non-evoker --breaks --preview "build/安苏莉娅.html" --review
 ```
 
 - [scene_index.py](scripts/scene_index.py) 按目录名、角色署名和正文提及查找 CSV。

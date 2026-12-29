@@ -91,21 +91,37 @@ def pictures(line, images, *, framed=False, fallback="查看配图 ↗"):
         frame = ""
         if framed:
             width = 140
-            frame = (' style="box-sizing:border-box;height:74px;object-fit:contain;'
-                     'padding:0 5px;border:1px solid #b19055;background:#f8fbff"')
+            css = check.hb.FRAME.replace("display:flex;", "") + ";object-fit:contain"
+            frame = f' style="{css}"'
         row.append(f'<a href="{href}" title="{esc(name)}"><img data-src="{src}"{src_tag} '
                    f'width="{width}"{frame} alt="" hidden><span>{esc(fallback)}</span></a>')
     return '<div class="pics">' + "".join(row) + "</div>"
 
 
+DIRECT_FRAME = re.compile(
+    r'^<div class="(?:vs|rl)-mark"[^>\n]*>\n'
+    r'(?P<picture><center>\[\[File:(?:GBVSR|Relink)logo\.png\|[^\]\n]*\]\]</center>)\n'
+    r'</div>[ \t]*$', re.M | re.I,
+)
+
+
 def lines(text, images):
+    # Check conditional image + fallback first. Handle plain, framed logos in the remaining text.
+    def direct(chunk):
+        start = 0
+        for match in DIRECT_FRAME.finditer(chunk):
+            yield from ordinary_lines(chunk[start:match.start()], images)
+            yield pictures(match["picture"], images, framed=True)
+            start = match.end()
+        yield from ordinary_lines(chunk[start:], images)
+
     result, start = [], 0
     for match in MEDIA_PAIR.finditer(text):
-        result.extend(ordinary_lines(text[start:match.start()], images))
+        result.extend(direct(text[start:match.start()]))
         result.append(pictures(match["picture"], images, framed=bool(match["frame"]),
                                fallback=match["label"]))
         start = match.end()
-    result.extend(ordinary_lines(text[start:], images))
+    result.extend(direct(text[start:]))
     return "".join(result)
 
 
@@ -229,12 +245,16 @@ def main():
     parser.add_argument("--images", type=Path, help="可选，按灰机文件名存放的本地配图目录")
     parser.add_argument("--notes", type=Path, help="可选，按折叠 ID 列出核对说明的 JSON 文件")
     parser.add_argument("--force", action="store_true", help="允许覆盖已有 HTML")
+    parser.add_argument("--cast", type=Path, help="本篇已核对的人物清单 JSON")
+    parser.add_argument("--game-pair", action="append", default=[], help="核定双线折叠，例如 Relink=31,32")
     args = parser.parse_args()
     dest = args.output or args.source.with_suffix(".html")
     if dest.suffix.lower() != ".html" or dest.resolve() == args.source.resolve() or dest.is_symlink():
         parser.error("输出必须是独立的 .html 文件")
     if args.images and not args.images.is_dir():
         parser.error("配图目录不存在")
+    if args.cast and dest.resolve() == args.cast.resolve():
+        parser.error("输出不能覆盖人物清单")
     if args.notes and dest.resolve() == args.notes.resolve():
         parser.error("输出不能覆盖核对说明")
     if dest.exists() and not args.force:
@@ -243,7 +263,10 @@ def main():
         wiki = check.read(args.source)
         notes = json.loads(check.read(args.notes)) if args.notes else None
         page = build(wiki, args.name or args.source.stem.split("_")[0], args.images, notes)
-        check.preview(wiki, check.parse(wiki), page, None, review=True)
+        cast = json.loads(check.read(args.cast)) if args.cast else None
+        if args.cast and not isinstance(cast, dict):
+            parser.error("人物清单必须是 JSON 对象")
+        check.preview(wiki, check.parse(wiki), page, None, review=True, cast=cast, game_pairs=args.game_pair)
         dest.parent.mkdir(parents=True, exist_ok=True)
         with dest.open("w" if args.force else "x", encoding="utf8", newline="\n") as output:
             output.write(page)
