@@ -2,6 +2,7 @@
 import unittest
 
 import check_wiki as ck
+import check_terms as terms
 import handbook_checks as hb
 import render_preview as renderer
 
@@ -60,6 +61,63 @@ class People(unittest.TestCase):
         text="碧蓝幻想。"+name("库碧拉")+name("碧卡拉")+name("碧")
         self.assertFalse(self.errors(text,plan))
         self.assertTrue(self.errors(text[:-len(name("碧"))],plan))
+
+
+class VikalaColors(unittest.TestCase):
+    def setUp(self):
+        self.white = name("碧卡拉").replace("#056937", "#C23662")
+        self.black = name("碧卡拉").replace("#056937", "#651D40")
+        self.nickname = self.white.replace("碧卡拉", "碧奇")
+        self.legend = (self.white.replace("碧卡拉", "白发的碧卡拉（碧奇）") + "和"
+                       + self.black.replace("碧卡拉", "黑发的碧卡拉")
+                       + "是同一个人。台词与姓名同色。每次切换发色后，首次出现的名字会放大加粗。")
+        self.body = self.white + "摘下鼠耳。" + self.black + "又戴上鼠耳。" + self.nickname + "笑了。"
+
+    def check(self, text, owner="碧卡拉", cast=None, intro=None):
+        legend = self.legend if intro is None else intro
+        wiki = "<tabber>\n|-|文字简版=\n" + legend + "\n" + fold(1, "切换", text) + "</tabber>"
+        ck.check_handbook(wiki, ck.parse(wiki), cast=cast, owner=owner)
+
+    def test_only_subject_can_restart(self):
+        self.check(self.body)
+        self.check(self.body, cast={"people":[{"name":"碧卡拉", "aliases":["碧奇"]}]})
+        for owner in ("", "碧", "库碧拉", "碧卡拉的搭档"):
+            with self.subTest(owner=owner), self.assertRaisesRegex(ValueError, "重复标色"):
+                self.check(self.body, owner=owner)
+        with self.assertRaisesRegex(ValueError, "重复标色"):
+            self.check(self.body + name("露莉亚") * 2)
+
+    def test_missing_legend_dedup_and_wrong_color(self):
+        with self.assertRaisesRegex(ValueError, "图例"):
+            self.check(self.body, intro="")
+        with self.assertRaisesRegex(ValueError, "缺少"):
+            self.check(self.white + "摘下鼠耳。碧卡拉又戴上鼠耳。")
+        with self.assertRaisesRegex(ValueError, "颜色"):
+            self.check(self.body + name("碧卡拉"))
+        with self.assertRaisesRegex(ValueError, "颜色"):
+            self.check(self.body.replace(self.nickname, self.black.replace("碧卡拉","碧奇")))
+        with self.assertRaisesRegex(ValueError, "位置"):
+            self.check("碧卡拉来了。" + self.body, cast={"people":[{"name":"碧卡拉","aliases":["碧奇"]}]})
+
+
+class DisplayTerms(unittest.TestCase):
+    def check_text(self, title, text):
+        wiki = ("<tabber>\n|-|文字简版=\n" + fold("A",title,text)
+                + "|-|录制版=\n格兰塞法\n</tabber>")
+        return [(x[3],x[4]) for x in terms.candidates(wiki)]
+
+    def test_display_only(self):
+        self.assertEqual(self.check_text("梅德韦西亚烟火节",
+                         "[[旧名/梅德韦西亚|梅德维基亚]]。<center>“格兰塞法号。”</center>"),
+                         [("梅德韦西亚","梅德维基亚"), ("格兰塞法","格兰赛法")])
+        self.assertFalse(self.check_text("亲子日常","欧姬丝和欧尔姬丝在微风港，阿波罗在船上。"))
+
+    def test_scene_scope(self):
+        self.assertEqual(self.check_text("2020万圣节前夕", "克里斯蒂娜、赫拉蒂娜和蒂娜。"),
+                         [("蒂娜","缇娜")])
+        self.assertFalse(self.check_text("其他活动","少佐去了夏日祭。"))
+        self.assertEqual(self.check_text("狐言夏语","奥古斯特音乐节"),
+                         [("奥古斯特音乐节","奥古斯提音乐节")])
 
 
 class Games(unittest.TestCase):

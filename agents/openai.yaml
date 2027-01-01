@@ -1,4 +1,4 @@
 interface:
   display_name: "碧蓝幻想灰机 Wiki 角色经历（Story）"
   short_description: "核对 BLHXFY 剧情与时序，编写灰机手册，核对译名、首次标色、游戏折叠与金框"
-  default_prompt: "请使用 $gbf-huiji-wiki-story，根据 BLHXFY 的剧情 CSV 和参考稿，补写这位角色的灰机 Wiki 经历，按返礼汇总核对译名，检查首次标色、台词、游戏折叠、各页签配图与资料链接。"
+  default_prompt: "请使用 $gbf-huiji-wiki-story，根据 BLHXFY 的剧情 CSV 和参考稿，补写这位角色的灰机 Wiki 经历，按返礼汇总核对译名，检查单栏指代和跨篇译名，碧卡拉本人篇也统一专名并保留发色标记，核对首次标色、台词、游戏折叠、各页签配图与资料链接。"

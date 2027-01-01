@@ -8,7 +8,7 @@
 
 ## 新稿检查
 
-按[2026 年情人节返礼汇总](https://gbf.huijiwiki.com/wiki/2026年情人节返礼汇总)核对角色身份和译名。每篇手册，同一角色首次有效提及时标色一次。用独立的 `--cast` 人物清单查漏标、迟标和别名重复。GBVS 与 GBVSR 合为一栏，Relink 另用一栏，主线和个人线均重要时可分两栏。两作 Logo 使用 140 × 74 px 金框。详见[人物清单、例外与金框示例](references/names-and-games.md)。
+按[2026 年情人节返礼汇总](https://gbf.huijiwiki.com/wiki/2026年情人节返礼汇总)核对角色身份和译名。一般在旁白首次有效提及时给同一角色标色一次。碧卡拉本人篇照常统一专名，保留发色图例、换发色后的首次姓名强调和台词配色。用独立的 `--cast` 人物清单查漏标、迟标和别名重复。GBVS 与 GBVSR 合为一栏，Relink 另用一栏，主线和个人线均重要时可分两栏。两作 Logo 使用 140 × 74 px 金框。详见[人物清单、例外与金框示例](references/names-and-games.md)。
 
 安苏莉娅的示例沿用早期文件路径以保留旧链接，正文和预览使用返礼汇总的译名。可对照[普通角色人物清单](examples/安苏莉娅_人物.json)和[十贤者人物清单](examples/哈泽丽拉_人物.json)。
 
@@ -66,6 +66,7 @@ python -X utf8 scripts/check_wiki.py "examples/安苏莉亚_示例.txt" --cast "
 
 - [scene_index.py](scripts/scene_index.py) 按目录名、角色署名和正文提及查找 CSV。
 - [render_preview.py](scripts/render_preview.py) 生成单文件 HTML，可选嵌入本地图片及逐栏核对说明。
+- [check_terms.py](scripts/check_terms.py) 按折叠栏列出已知异译及上下文。按[单栏阅读和跨篇译名](references/reading-and-terms.md)核对指代、题名和同一场景中的专名。
 - [check_wiki.py](scripts/check_wiki.py) 检查折叠、标题色、图组和复制范围。十贤者使用 `--layout`，其他角色使用 `--non-evoker`。
 - [官方番外小说](references/huiji-layout.md#官方番外小说) 说明场刊、纪念册及官网短篇的收录、选图和署名。该节放在手游剧情末尾、衍生游戏之前。
 - [排版与验收](references/huiji-layout.md#衍生游戏剧情) 说明《GBVS》《GBVSR》共通剧情如何合并、《Relink》如何单列。自由任务默认不收录。

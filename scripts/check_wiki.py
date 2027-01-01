@@ -794,21 +794,22 @@ def require_groups(wiki, starts=()):
     need(not problems, "\n".join(problems))
 
 
-def check_handbook(wiki, blocks, cast=None, game_pairs=()):
+def check_handbook(wiki, blocks, cast=None, game_pairs=(), *, owner=""):
+    main = ""
     tabs = TAB.split(wiki.partition("</tabber>")[0])[1:]
     if tabs:
         main = next((text for name, text in zip(tabs[::2], tabs[1::2]) if name.startswith("文字简版")), None)
         need(main is not None, "没有可核对姓名的文字简版")
         ids = [dict(raw_fields(m))["ID"].strip() for m in BLOCK.finditer(main)]
         blocks = {key: blocks[key] for key in ids}
-    problems = hb.name_errors(blocks, cast)
+    problems = hb.name_errors(blocks, cast, owner=owner, intro=main.partition("{{HuijiCollapsed")[0])
     problems.extend(hb.game_errors(sys.modules[__name__], wiki, game_pairs))
     need(not problems, "\n".join(problems))
 
 
 def check_layout(wiki, blocks, *, review_labels=True, owner="", coverage=None, cast=None, game_pairs=()):
     """Check current title and recording conventions without rewriting archived drafts."""
-    check_handbook(wiki, blocks, cast, game_pairs)
+    check_handbook(wiki, blocks, cast, game_pairs, owner=owner)
     review_story_order(wiki, blocks)
     require_groups(wiki)
     for key, block in blocks.items():
@@ -831,11 +832,11 @@ def check_layout(wiki, blocks, *, review_labels=True, owner="", coverage=None, c
     print(f"已核对 {len(blocks)} 栏纯色标题及录制版标注")
 
 
-def check_non_evoker(wiki, blocks, page=None, *, extra_sections=(), cast=None, game_pairs=()):
+def check_non_evoker(wiki, blocks, page=None, *, extra_sections=(), cast=None, game_pairs=(), owner=""):
     """Read the full article in Vikala v6 order. The caller selects the protagonist's format."""
     tabs = TAB.split(wiki.partition("</tabber>")[0])
     need(len(tabs) >= 3 and tabs[1] == "文字简版", "--non-evoker 适用于以文字简版开头的完整稿")
-    check_handbook(wiki, blocks, cast, game_pairs)
+    check_handbook(wiki, blocks, cast, game_pairs, owner=owner)
     intro, text = tabs[0].partition("<tabber>")[0], tabs[2]
     headings = [t for t, _, _ in section_titles(text)]
     standard = ("羁绊剧情", "其他参与剧情")
@@ -1048,12 +1049,12 @@ def review_media(wiki, blocks, page):
     print(f"已核对简版及录制版中 {count} 张成组图片的文件名和已填写的外链")
 
 
-def preview(wiki, blocks, page, root, review=False, ai_zip=None, solomon_ids=None, *, cast=None, game_pairs=()):
+def preview(wiki, blocks, page, root, review=False, ai_zip=None, solomon_ids=None, *, cast=None, game_pairs=(), owner=""):
     source = re.search(r'<script[^>]* id="wikitext"[^>]*>(.*?)</script>', page, re.S)
     need(source and json.loads(source[1]) == wiki, "预览内嵌的 Wiki 源码与文本稿不一致")
     review_story_order(wiki, blocks, page)
     if review:
-        check_handbook(wiki, blocks, cast, game_pairs)
+        check_handbook(wiki, blocks, cast, game_pairs, owner=owner)
         require_groups(wiki)
     ranges = re.findall(r'data-copy="(\d+):(\d+)"', page)
     parts = list(copy_parts(wiki))
@@ -1186,7 +1187,10 @@ def main():
         cast = json.loads(read(args.cast)) if args.cast else None
         if args.cast and not isinstance(cast, dict):
             raise ValueError("人物清单必须是 JSON 对象")
-        rules = dict(cast=cast, game_pairs=args.game_pair)
+        owner = re.split(r"_经历(?:_|$)", args.wiki.stem, maxsplit=1)[0]
+        rules = dict(cast=cast, game_pairs=args.game_pair, owner=owner)
+        if owner == "碧卡拉" and (args.layout or args.non_evoker or args.review or args.cast):
+            print("碧卡拉本人篇按发色图例检查。每次换色后的首次称名与台词归属需对照剧本复核，不自动去重。")
         if (args.cast or args.game_pair) and not (args.layout or args.non_evoker or args.review):
             check_handbook(wiki, blocks, **rules)
         if args.layout or args.non_evoker or args.review or args.cast or args.game_pair:
@@ -1198,7 +1202,6 @@ def main():
             review_story_order(wiki, blocks, report=True)
         for order in args.story_order:
             check_known_order(blocks, order)
-        owner = args.wiki.stem.partition("_经历_")[0]
         if args.layout or args.non_evoker or args.review:
             check_version_prefixes(wiki, blocks, page)
         print(f"折叠栏 {len(blocks)} 个，图片代码 {wiki.count('[[File:')} 处")
@@ -1215,7 +1218,7 @@ def main():
             review_breaks("现稿", wiki)
         if args.layout or args.non_evoker:
             check_layout(wiki, blocks, review_labels=not args.review,
-                         owner=owner, coverage=args.bili_coverage, **rules)
+                         coverage=args.bili_coverage, **rules)
         elif args.bili_coverage is not None:
             check_recording_labels(BLOCK.sub("", wiki), owner, args.bili_coverage)
         if args.layout or args.non_evoker or args.separators:

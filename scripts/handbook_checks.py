@@ -76,14 +76,35 @@ def members(plan):
     return rows, aliases, old
 
 
-def name_errors(blocks, plan=None):
-    lines, marks = narrative(blocks)
+# Only the subject's own handbook uses a hair change to restart the emphasis.
+VIKALA_COLORS = {"碧卡拉": {"#C23662", "#651D40"}, "碧奇": {"#C23662"}}
+
+
+def vikala_errors(marks, intro):
+    legend = {visible(m[3]): m[2].upper() for m in MARK.finditer(intro)}
     errors = []
+    if (legend.get("白发的碧卡拉（碧奇）") != "#C23662"
+            or legend.get("黑发的碧卡拉") != "#651D40"
+            or "每次切换发色后" not in visible(intro)):
+        errors.append("碧卡拉本人篇须保留白发、黑发图例和换发色后的首次称名说明")
+    for word, allowed in VIKALA_COLORS.items():
+        actual = {c for _, _, c in marks.get(word, ())}
+        if actual - allowed:
+            errors.append(f"「{word}」姓名颜色与发色图例不符")
+        if word == "碧卡拉" and not allowed.issubset(actual):
+            errors.append("碧卡拉本人篇缺少白发或黑发的首次姓名标色，不能整篇去重")
+    return errors
+
+
+def name_errors(blocks, plan=None, *, owner="", intro=""):
+    lines, marks = narrative(blocks)
+    vikala = owner == "碧卡拉"
+    errors = vikala_errors(marks, intro) if vikala else []
     if plan is None:
         if lines and not marks:
             errors.append("旁白姓名整篇零标色。单独核对正文，彩色台词、标题和图例不计入姓名")
         for word, places in marks.items():
-            if len(places) > 1:
+            if len(places) > 1 and not (vikala and word in VIKALA_COLORS):
                 errors.append(f"「{word}」重复标色 {len(places)} 次，请核对同名、称号与非人名强调")
         return errors
     rows, aliases, obsolete = members(plan)
@@ -133,6 +154,12 @@ def name_errors(blocks, plan=None):
         key = lines[hits[0][0]][0]
         if not found:
             errors.append(f"ID {key}「{name}」漏标")
+        elif vikala and name == "碧卡拉" and set(row.get("aliases", [])) <= {"碧奇"}:
+            first = min(found)
+            if first[:3] != hits[0]:
+                errors.append(f"ID {key}「碧卡拉」首次姓名标色位置错误")
+            if "color" in row and row["color"].upper() != first[3]:
+                errors.append("碧卡拉首次标色色号与人物清单不符")
         elif len(found) != 1:
             errors.append(f"「{name}」及其别称重复标色 {len(found)} 次")
         elif found[0][:3] != hits[0]:
